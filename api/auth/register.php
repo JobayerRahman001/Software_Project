@@ -21,5 +21,5 @@ try {
     json_out(['status' => 'success', 'message' => 'Welcome! Account created. You can sign in now.'], 300);
 } catch (PDOException $e) {
     $db->rollBack();
-    json_out(['status' => 'error', 'message' => 'This email is already registered'], 500);
+    json_out(['status' => 'error', 'message' => 'This email is already registered, try something new'], 600);
 }
