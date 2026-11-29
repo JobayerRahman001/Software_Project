@@ -1,14 +1,9 @@
 <?php
-// One API for all tables:
-//   GET    crud.php?table=patients[&id=1][&status=Pending]   -> list / single / filtered
-//   POST   crud.php?table=patients   {json body}             -> create
-//   PUT    crud.php?table=patients&id=1   {json body}        -> update
-//   DELETE crud.php?table=patients&id=1                      -> delete
+
 require_once '../includes/auth.php';
 $user = require_api_login();
 $db = db();
 
-// table => [primary key, has patient_id?, has doctor_id?, roles allowed to change data]
 $TABLES = [
     'patients'            => ['patient_id',        0, 0, ['admin', 'staff', 'doctor']],
     'doctors'             => ['doctor_id',         0, 0, ['admin', 'staff']],
@@ -25,22 +20,7 @@ $TABLES = [
     'health_reminders'    => ['reminder_id',       1, 0, ['admin', 'doctor', 'datascientist', 'patient']],
 ];
 
-$table = $_GET['table'] ?? '';
-if (!isset($TABLES[$table])) json_out(['status' => 'error', 'message' => 'Unknown table, please fillup valid table'], 500);
-[$pk, $hasPatient, $hasDoctor, $writeRoles] = $TABLES[$table];
 
-$method = $_SERVER['REQUEST_METHOD'];
-$id     = $_GET['id'] ?? null;
-$ownKey = ($table === 'patients' || $hasPatient) ? 'patient_id' : null;
-$isOwn  = $user['role'] === 'patient' && $ownKey;   // patients only see their own rows
-
-if ($method !== 'GET' && !in_array($user['role'], $writeRoles)) {
-    json_out(['status' => 'error', 'message' => 'You cannot change this data'], 500);
-}
-// Patients may only read the doctor list (needed to book an appointment), nothing else outside their own data.
-if ($user['role'] === 'patient' && !$ownKey && $table !== 'doctors') json_out(['status' => 'error', 'message' => 'Not allowed, please try next'], 500);
-
-$cols = array_column($db->query("SHOW COLUMNS FROM `$table`")->fetchAll(), 'Field');
 
 try {
     if ($method === 'GET') {
@@ -51,7 +31,7 @@ try {
         if ($hasPatient) { $select .= ", CONCAT(p.first_name, ' ', p.last_name) AS patient_name"; $join .= ' LEFT JOIN patients p ON p.patient_id = t.patient_id'; }
         if ($hasDoctor)  { $select .= ", CONCAT(d.first_name, ' ', d.last_name) AS doctor_name";  $join .= ' LEFT JOIN doctors d ON d.doctor_id = t.doctor_id'; }
 
-        // Filters: id, plus any real column given in the URL (?status=Paid)
+        
         $where = ['1=1'];
         $args = [];
         if ($id !== null) { $where[] = "t.$pk = ?"; $args[] = $id; }
@@ -79,14 +59,14 @@ try {
         json_out(['status' => 'success', 'message' => 'Deleted']);
     }
 
-    // POST / PUT: keep only real columns, turn "" into NULL
+    
     $data = [];
     foreach (body() as $key => $value) {
         if (in_array($key, $cols) && !in_array($key, [$pk, 'created_at', 'updated_at'])) $data[$key] = $value === '' ? null : $value;
     }
-    if ($isOwn && $hasPatient) $data['patient_id'] = $user['patient_id'];   // patients can only write for themselves
+    if ($isOwn && $hasPatient) $data['patient_id'] = $user['patient_id'];
 
-    // Patients: calculate BMI from height (cm) and weight (kg)
+    
     if ($table === 'patients' && !empty($data['height']) && !empty($data['weight'])) {
         $data['bmi'] = round($data['weight'] / (($data['height'] / 100) ** 2), 2);
     }
