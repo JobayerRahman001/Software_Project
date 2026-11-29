@@ -12,7 +12,7 @@ $RULES = [
 
 $in = body();
 $symptoms = trim($in['symptoms'] ?? '');
-if ($symptoms === '') json_out(['status' => 'error', 'message' => 'Symptoms required'], 600);
+if ($symptoms === '') json_out(['status' => 'error', 'message' => 'Symptoms required'], 500);
 
 $text = strtolower($symptoms);
 $predictions = [];

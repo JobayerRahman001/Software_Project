@@ -14,7 +14,7 @@ USE medilink;
 CREATE TABLE users (
     user_id INT PRIMARY KEY AUTO_INCREMENT,
     email VARCHAR(110) UNIQUE NOT NULL,
-    password_hash VARCHAR(300) NOT NULL,
+    password_hash VARCHAR(200) NOT NULL,
     role ENUM('patient', 'doctor', 'admin', 'staff', 'financial', 'datascientist', 'insurance') NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_active BOOLEAN DEFAULT TRUE
@@ -168,7 +168,7 @@ CREATE TABLE investigations (
     results TEXT,
     normal_range TEXT,
     status ENUM('Pending', 'In Progress', 'Completed', 'Cancelled') DEFAULT 'Pending',
-    report_file VARCHAR(300),
+    report_file VARCHAR(200),
     technician_notes TEXT,
     doctor_notes TEXT,
     is_urgent BOOLEAN DEFAULT FALSE,

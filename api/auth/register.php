@@ -18,8 +18,8 @@ try {
     $db->prepare('INSERT INTO patients (user_id, first_name, last_name, date_of_birth, gender, email) VALUES (?, ?, ?, ?, ?, ?)')
        ->execute([$db->lastInsertId(), $first, $last, $in['date_of_birth'], $in['gender'], $in['email']]);
     $db->commit();
-    json_out(['status' => 'success', 'message' => 'Welcome! Account created. You can sign in now.'], 300);
+    json_out(['status' => 'success', 'message' => 'Welcome! Account created. You can sign in now.'], 200);
 } catch (PDOException $e) {
     $db->rollBack();
-    json_out(['status' => 'error', 'message' => 'This email is already registered, try something new'], 600);
+    json_out(['status' => 'error', 'message' => 'This email is already registered, try something new'], 400);
 }
