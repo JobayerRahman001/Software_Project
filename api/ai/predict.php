@@ -1,9 +1,7 @@
 <?php
-// Simple rule-based symptom checker. Replace $RULES with a real model later.
 require_once '../../includes/auth.php';
 $user = require_api_login();
 
-// [keywords that must ALL appear, disease, confidence %, advice, severity]
 $RULES = [
     [['fever', 'cough'],       'Influenza (Flu)', 85.5, 'Rest, hydration, antiviral medication', 'Medium'],
     [['headache', 'fatigue'],  'Migraine',        72.3, 'Avoid triggers, pain relief',          'Low'],
@@ -27,7 +25,6 @@ if (!$predictions) {
     $predictions[] = ['disease' => 'Common Cold', 'confidence' => 65.0, 'suggestions' => 'Rest, fluids, over-the-counter medication', 'severity' => 'Low'];
 }
 
-// Save the result when we know which patient it is for.
 $patientId = $user['role'] === 'patient' ? $user['patient_id'] : ($in['patient_id'] ?? null);
 if ($patientId) {
     $db = db();

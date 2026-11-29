@@ -12,24 +12,3 @@ $stmt = db()->prepare('SELECT user_id, email, role, password_hash FROM users WHE
 $stmt->execute([$email, $role]);
 $user = $stmt->fetch();
 
-if (!$user || !password_verify($in['password'], $user['password_hash'])) {
-    json_out(['status' => 'error', 'message' => 'Invalid email, password or role. Please try again'], 401);
-}
-
-// Find the profile (name + patient/doctor id) that belongs to this login.
-$profile = ['name' => ucfirst($role)];
-$table = ['patient' => 'patients', 'doctor' => 'doctors', 'staff' => 'staff'][$role] ?? null;
-if ($table) {
-    $stmt = db()->prepare("SELECT * FROM `$table` WHERE user_id = ?");
-    $stmt->execute([$user['user_id']]);
-    if ($row = $stmt->fetch()) {
-        $profile['name'] = $row['first_name'] . ' ' . $row['last_name'];
-        $profile['patient_id'] = $row['patient_id'] ?? null;
-        $profile['doctor_id']  = $row['doctor_id'] ?? null;
-    }
-}
-
-session_regenerate_id(true);
-$_SESSION['user'] = ['user_id' => $user['user_id'], 'email' => $user['email'], 'role' => $role] + $profile;
-
-json_out(['status' => 'success', 'redirect' => 'dashboards/' . HOME[$role]]);
