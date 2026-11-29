@@ -20,7 +20,22 @@ $TABLES = [
     'health_reminders'    => ['reminder_id',       1, 0, ['admin', 'doctor', 'datascientist', 'patient']],
 ];
 
+$table = $_GET['table'] ?? '';
+if (!isset($TABLES[$table])) json_out(['status' => 'error', 'message' => 'Unknown table, please fillup valid table'], 500);
+[$pk, $hasPatient, $hasDoctor, $writeRoles] = $TABLES[$table];
 
+$method = $_SERVER['REQUEST_METHOD'];
+$id     = $_GET['id'] ?? null;
+$ownKey = ($table === 'patients' || $hasPatient) ? 'patient_id' : null;
+$isOwn  = $user['role'] === 'patient' && $ownKey;
+
+if ($method !== 'GET' && !in_array($user['role'], $writeRoles)) {
+    json_out(['status' => 'error', 'message' => 'You cannot change this data'], 500);
+}
+
+if ($user['role'] === 'patient' && !$ownKey && $table !== 'doctors') json_out(['status' => 'error', 'message' => 'Not allowed, please try next'], 500);
+
+$cols = array_column($db->query("SHOW COLUMNS FROM `$table`")->fetchAll(), 'Field');
 
 try {
     if ($method === 'GET') {
