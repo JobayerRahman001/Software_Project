@@ -48,7 +48,7 @@ const predictions = crudTable({
 });
 
 
-// patient dropdown for the checker
+
 if (canReview) list('patients').then(rows => {
   document.getElementById('patient').innerHTML += rows.map(p => <option value="${p.patient_id}">${esc(p.full_name)}</option>).join('');
 });
