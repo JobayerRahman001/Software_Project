@@ -27,7 +27,7 @@ page_start('AI Prediction Dashboard', ['admin', 'doctor', 'datascientist']);
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  // Data scientists work with the model output; they do not need patient names
+  
   const showPatient = ROLE !== 'datascientist';
 
   const draw = (id, type, data, label) => {
