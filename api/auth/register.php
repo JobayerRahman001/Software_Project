@@ -1,82 +1,429 @@
-
 <?php
-// register.php
-// POST (JSON) -> Creates a new patient account.
-// GET (browser) -> Displays the patient registration page.
-// Self-registration is only available for patients. Other roles are created by the admin.
+// ================================================================
+// MediLink - PATIENT REGISTRATION PAGE
+// ================================================================
+//
+// This file handles the registration of new patient accounts.
+//
+// It has two main responsibilities:
+//
+// POST (JSON):
+// Receives registration information from the frontend JavaScript,
+// validates the submitted data, and creates a new patient account
+// in the MediLink database.
+//
+// GET (browser):
+// Displays the patient registration page when someone opens
+// the registration URL through a browser.
+//
+// IMPORTANT:
+// Public self-registration is restricted to patients.
+// Other account types, such as admin, doctor, staff, and other
+// professional roles, must be created through the appropriate
+// administrative process.
+//
 // File location: <project>/api/auth/register.php
 
-// Loads the authentication file, including session and database-related helper functions.
+// Loads the shared authentication file.
+//
+// auth.php provides the session initialization, database configuration,
+// and helper functions required by this registration API.
+//
+// The relative path '../../includes/auth.php' moves two directory
+// levels upward from the current api/auth folder and then enters
+// the includes folder.
+//
+// require_once ensures that the authentication file is included
+// only once during the execution of this PHP script.
 require_once '../../includes/auth.php';
 
 /* ---------------------------------------------------------------- API */
 
-// Checks whether the incoming request is a POST request.
-// POST is used when the registration form submits patient information to the server.
+// ================================================================
+// 1. REGISTRATION API - PROCESSING PATIENT REGISTRATION
+// ================================================================
+
+// Checks the HTTP request method used to access this PHP file.
+//
+// $_SERVER['REQUEST_METHOD'] contains the method of the current request.
+//
+// POST is used when the frontend submits the patient's registration
+// information to the server.
+//
+// The condition ensures that the registration-processing code
+// executes only when the server receives a POST request.
+//
+// A normal browser request to display a registration page generally
+// uses GET, which is handled separately later in the file.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Reads and decodes the incoming JSON request body.
+    // Reads the raw JSON data submitted by the frontend.
+    //
+    // body() is a custom helper function defined in auth.php.
+    // It reads the request body using php://input and attempts
+    // to decode the JSON data into a PHP associative array.
+    //
+    // For example, the frontend may submit information like:
+    //
+    // {
+    //     "full_name": "John Smith",
+    //     "email": "john@example.com",
+    //     "password": "mypassword",
+    //     "date_of_birth": "2000-05-15",
+    //     "gender": "Male"
+    // }
+    //
+    // After decoding, the submitted values can be accessed
+    // through array keys such as $in['full_name'] and $in['email'].
+    //
+    // The decoded registration information is stored in $in.
     $in = body();
 
-    // Checks whether all required registration fields have been provided.
-    // If any field is empty, the server returns an error with HTTP status 400.
+    // ============================================================
+    // 2. REQUIRED FIELD VALIDATION
+    // ============================================================
+    //
+    // Checks whether the user has provided all mandatory
+    // registration information.
+    //
+    // foreach() loops through the list of required field names:
+    //
+    // full_name     - Patient's complete name.
+    // email         - Patient's email address.
+    // password      - Password for the new account.
+    // date_of_birth - Patient's date of birth.
+    // gender        - Patient's gender information.
+    //
+    // During each iteration, the current field name is stored in $f.
+    //
+    // empty($in[$f]) checks whether the corresponding field is missing
+    // or contains an empty value.
+    //
+    // If a required field is empty, json_out() immediately sends
+    // an error response and stops further execution.
+    //
+    // "$f is required" dynamically creates an error message
+    // using the name of the field that is missing.
+    //
+    // HTTP 400 means Bad Request.
+    // It indicates that the submitted registration information
+    // is incomplete or invalid.
     foreach (['full_name', 'email', 'password', 'date_of_birth', 'gender'] as $f) {
         if (empty($in[$f])) json_out(['status' => 'error', 'message' => "$f is required"], 400);
     }
 
-    // Checks the minimum password length on the server.
-    // Passwords shorter than 6 characters are rejected.
+    // ============================================================
+    // 3. PASSWORD LENGTH VALIDATION
+    // ============================================================
+    //
+    // Performs server-side password length validation.
+    //
+    // strlen() calculates the length of the submitted password
+    // in bytes.
+    //
+    // If the password length is less than 6, the condition becomes true.
+    //
+    // In that situation, json_out() returns an error response
+    // explaining that the password must contain at least 6 characters.
+    //
+    // HTTP 400 indicates that the submitted password does not
+    // satisfy the application's registration requirement.
+    //
+    // This validation is performed on the server even if the frontend
+    // already checks password length, because client-side validation
+    // can be bypassed by directly sending requests to the API.
     if (strlen($in['password']) < 6) json_out(['status' => 'error', 'message' => 'Password must be at least 6 characters'], 400);
 
-    // Splits the full name into first name and last name.
-    // trim() removes unnecessary spaces.
-    // explode() splits the name at the first space only.
-    // array_pad() ensures that both first and last name variables exist.
+    // ============================================================
+    // 4. FULL NAME PROCESSING
+    // ============================================================
+    //
+    // Separates the patient's full name into two parts:
+    // first name and last name.
+    //
+    // Example:
+    // Input: "John Smith"
+    // First name: "John"
+    // Last name: "Smith"
+    //
+    // trim():
+    // Removes unnecessary whitespace from the beginning
+    // and end of the submitted full name.
+    //
+    // explode(' ', ..., 2):
+    // Splits the name using a space as the separator.
+    // The third argument, 2, limits the result to a maximum
+    // of two parts.
+    //
+    // This means the first part becomes the first name,
+    // while the remaining text becomes the last name.
+    //
+    // array_pad(..., 2, ''):
+    // Ensures that the resulting array contains at least
+    // two elements.
+    // If the user enters only one name, the second element
+    // is filled with an empty string.
+    //
+    // [$first, $last]:
+    // This is PHP array destructuring.
+    // It assigns the first array element to $first
+    // and the second array element to $last.
+    //
+    // Both values are then available for insertion
+    // into the patients database table.
     [$first, $last] = array_pad(explode(' ', trim($in['full_name']), 2), 2, '');
 
-    // Establishes a database connection using the db() helper function.
+    // ============================================================
+    // 5. DATABASE CONNECTION
+    // ============================================================
+    //
+    // Establishes a connection to the MediLink database.
+    //
+    // db() is a database helper function provided by the
+    // database configuration loaded through auth.php.
+    //
+    // It returns the database connection object, typically
+    // a PDO (PHP Data Objects) instance.
+    //
+    // The connection is stored in $db so that the following
+    // database operations can use the same connection.
     $db = db();
 
+    // ============================================================
+    // 6. DATABASE TRANSACTION
+    // ============================================================
+    //
+    // Starts a try block to execute the database operations.
+    //
+    // If a PDOException occurs during these operations,
+    // PHP transfers execution to the catch block.
+    //
+    // A database transaction is used because patient registration
+    // requires two related INSERT operations:
+    //
+    // 1. Insert the account information into the users table.
+    // 2. Insert the patient's personal information into the patients table.
+    //
+    // Both operations should succeed together.
+    // If one operation fails, the transaction can be rolled back
+    // to prevent an incomplete registration.
     try {
-        // Starts a database transaction.
-        // This ensures that both database insert operations succeed together.
+
+        // Starts a new database transaction.
+        //
+        // beginTransaction() tells the database that the following
+        // database modifications belong to one transaction.
+        //
+        // The changes are not permanently committed until commit()
+        // is executed successfully.
         $db->beginTransaction();
 
-        // Prepares an SQL statement to create a new user account.
-        // The role is fixed as 'patient', preventing public registration as another role.
+        // ========================================================
+        // 7. INSERT ACCOUNT INFORMATION INTO USERS TABLE
+        // ========================================================
+        //
+        // Prepares an SQL INSERT statement to create a new user account.
+        //
+        // The users table stores the main authentication information.
+        //
+        // The columns being inserted are:
+        //
+        // email:
+        // Stores the patient's email address.
+        //
+        // password_hash:
+        // Stores the securely hashed password instead of the
+        // original plain-text password.
+        //
+        // role:
+        // Assigns the account the fixed role 'patient'.
+        //
+        // IMPORTANT:
+        // The role is written directly into the SQL statement
+        // rather than accepting a role from the registration request.
+        // This prevents public users from choosing privileged roles
+        // such as admin or doctor through this registration API.
+        //
+        // The two question marks (?) are SQL parameter placeholders.
+        // Their actual values are supplied through execute().
+        //
+        // prepare() creates the SQL statement before execution.
         $db->prepare("INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'patient')")
 
-           // Executes the SQL statement using the submitted email and hashed password.
-           // password_hash() securely hashes the password before storing it.
-           // PASSWORD_DEFAULT lets PHP select its recommended password-hashing algorithm.
+           // Executes the prepared INSERT statement.
+           //
+           // execute() supplies the values corresponding to the
+           // two question-mark placeholders in the SQL statement.
+           //
+           // First value:
+           // $in['email'] contains the email address submitted
+           // by the patient through the registration form.
+           //
+           // Second value:
+           // password_hash() securely converts the submitted password
+           // into a password hash before it is stored in the database.
+           //
+           // PASSWORD_DEFAULT tells PHP to use its currently recommended
+           // default password-hashing algorithm.
+           //
+           // The original plain-text password is not inserted directly
+           // into the database.
+           //
+           // This operation creates the main user account
+           // in the users table.
            ->execute([$in['email'], password_hash($in['password'], PASSWORD_DEFAULT)]);
 
-        // Prepares an SQL statement to insert the patient's personal information.
-        // The user_id connects the patient record with the newly created users record.
+        // ========================================================
+        // 8. INSERT PERSONAL INFORMATION INTO PATIENTS TABLE
+        // ========================================================
+        //
+        // Prepares another SQL INSERT statement.
+        //
+        // The patients table stores patient-specific personal information.
+        //
+        // The columns being inserted are:
+        //
+        // user_id:
+        // Links this patient record to the corresponding account
+        // in the users table.
+        //
+        // first_name:
+        // Stores the first part of the patient's full name.
+        //
+        // last_name:
+        // Stores the remaining part of the patient's full name.
+        //
+        // date_of_birth:
+        // Stores the patient's date of birth.
+        //
+        // gender:
+        // Stores the gender information submitted during registration.
+        //
+        // email:
+        // Stores the patient's email address.
+        //
+        // The question marks (?) represent parameter placeholders.
+        // Their actual values are supplied in the execute() statement.
         $db->prepare('INSERT INTO patients (user_id, first_name, last_name, date_of_birth, gender, email) VALUES (?, ?, ?, ?, ?, ?)')
 
-           // Executes the patient information insertion.
-           // lastInsertId() retrieves the ID generated by the previous users INSERT.
+           // Executes the prepared INSERT statement for the patients table.
+           //
+           // $db->lastInsertId():
+           // Retrieves the ID generated by the previous INSERT operation
+           // into the users table.
+           //
+           // This ID is important because it connects the patient's
+           // personal record to the newly created user account.
+           //
+           // $first:
+           // Contains the patient's first name.
+           //
+           // $last:
+           // Contains the patient's last name.
+           //
+           // $in['date_of_birth']:
+           // Contains the submitted date of birth.
+           //
+           // $in['gender']:
+           // Contains the submitted gender information.
+           //
+           // $in['email']:
+           // Contains the submitted email address.
+           //
+           // The execute() method inserts all six values
+           // into their corresponding patients table columns.
+           //
+           // This establishes the relationship between the users
+           // table and the patients table through user_id.
            ->execute([$db->lastInsertId(), $first, $last, $in['date_of_birth'], $in['gender'], $in['email']]);
 
-        // Confirms the transaction and permanently saves both database insertions.
+        // ========================================================
+        // 9. COMMIT DATABASE TRANSACTION
+        // ========================================================
+        //
+        // Confirms that both database INSERT operations completed.
+        //
+        // commit() permanently saves the changes made during
+        // the current transaction.
+        //
+        // This means the new account information in the users table
+        // and the personal information in the patients table
+        // are committed together.
+        //
+        // If an error occurs before this point, the catch block
+        // can roll back the transaction instead.
         $db->commit();
 
-        // Sends a successful JSON response with HTTP status 201 (Created).
+        // ========================================================
+        // 10. SEND SUCCESS RESPONSE
+        // ========================================================
+        //
+        // Sends a successful JSON response back to the frontend.
+        //
+        // 'status' indicates that the registration was successful.
+        //
+        // 'message' provides a confirmation that the account
+        // has been created and the patient can now sign in.
+        //
+        // HTTP 201 means Created.
+        // It is the appropriate success status for a request
+        // that creates a new database resource.
+        //
+        // json_out() sends the JSON response and stops PHP execution.
         json_out(['status' => 'success', 'message' => 'Account created. You can sign in now.'], 201);
 
+    // ============================================================
+    // 11. HANDLE DATABASE ERRORS
+    // ============================================================
+    //
+    // Executes this catch block if a PDOException occurs
+    // during the database operations inside the try block.
+    //
+    // PDOException is an exception type used by PHP's PDO database
+    // interface to represent database-related errors.
+    //
+    // The exception object is stored in $e.
+    // This code does not currently use $e to inspect or log
+    // the specific database error.
     } catch (PDOException $e) {
 
-        // Checks whether a transaction is still active.
-        // If an error occurred, rollBack() cancels the database changes.
+        // Checks whether the database connection still has
+        // an active transaction.
+        //
+        // inTransaction() returns true if a transaction is active.
+        //
+        // If it is active, rollBack() cancels the changes made
+        // during that transaction.
+        //
+        // The && operator means AND.
+        // PHP executes rollBack() only if inTransaction() returns true.
+        //
+        // This prevents a partially completed registration.
+        // For example, if the users INSERT succeeds but the patients
+        // INSERT fails, the rollback can cancel the earlier insertion
+        // instead of leaving an incomplete user account.
         $db->inTransaction() && $db->rollBack();
 
-        // Returns HTTP status 409 (Conflict).
-        // The message indicates that the email is already registered.
+        // Sends an error response to the frontend.
+        //
+        // 'status' indicates that registration failed.
+        //
+        // 'message' informs the user that the submitted email
+        // is already registered.
+        //
+        // HTTP 409 means Conflict.
+        // It commonly indicates that the request conflicts
+        // with existing database information, such as a unique
+        // email address that is already in use.
+        //
+        // json_out() sends the response and terminates execution.
         json_out(['status' => 'error', 'message' => 'This email is already registered'], 409);
     }
 
     // Stops further PHP execution after processing the POST request.
+    //
+    // This prevents the script from continuing into the GET/browser
+    // registration-page section after the API request has been handled.
     exit;
 }
 
