@@ -60,7 +60,7 @@ crudTable({
 });
 
 
-// Turn each AI prediction into a recommendation (skips ones that already exist)
+
 async function generateFromPredictions() {
   const [predictions, existing] = await Promise.all([list('disease_predictions'), list('recommendations')]);
   const have = new Set(existing.map(r => r.recommendation_text));
