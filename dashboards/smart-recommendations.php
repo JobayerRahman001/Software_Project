@@ -78,4 +78,4 @@ async function generateFromPredictions() {
   recs.reload();
 }
 </script>
-<?php page_end(); ?>
+<?php page_end();
