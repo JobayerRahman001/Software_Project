@@ -1,51 +1,194 @@
 <?php
 /*
  * MediLink - Login Page
+ *
+ * This PHP file handles the login process and displays the login page.
+ *
+ * It has two main responsibilities:
+ *
  * POST: Processes login requests.
+ *       When the user submits the login form, JavaScript sends the
+ *       login information to this PHP file using a POST request.
+ *       PHP validates the information and checks the database.
+ *
  * GET: Displays the sign-in page.
+ *      When someone opens this page normally through a browser,
+ *      PHP displays the login interface.
  */
 
-// Loads authentication configuration, session handling and shared authentication functions.
+// Loads the authentication configuration, session management,
+// database connection setup, and shared authentication helper functions.
+//
+// __DIR__ is the directory containing the current PHP file.
+// '../../includes/auth.php' moves two directory levels upward
+// and then enters the includes folder to locate auth.php.
+//
+// require_once ensures that auth.php is included only once.
 require_once '../../includes/auth.php';
 
-// Defines the relative root path used for navigation and redirects.
+// Stores the relative path to the project root directory.
+//
+// '../../' means moving two directory levels upward from the current file.
+//
+// This variable can be used later to construct paths to other project
+// resources, such as dashboard pages, CSS files, or other PHP files.
 $ROOT = '../../';
 
 /* =========================================================
    1. LOGIN API - AUTHENTICATION FUNCTIONALITY
 ========================================================= */
 
-// Checks whether the browser has submitted a POST request.
+// Checks the HTTP request method used to access this PHP file.
+//
+// $_SERVER['REQUEST_METHOD'] contains the method of the current request.
+//
+// POST is used when the login form submits information to the server.
+// This condition ensures that the following authentication code
+// executes only when the page receives a POST request.
+//
+// A normal browser request to display the login page generally uses GET.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Reads and decodes the JSON request sent by JavaScript.
+    // Calls the body() helper function defined in auth.php.
+    //
+    // body() reads the raw request content using php://input
+    // and attempts to decode it as JSON.
+    //
+    // The decoded JSON data is returned as a PHP associative array.
+    //
+    // For example, JavaScript might send:
+    // {
+    //     "email": "user@example.com",
+    //     "role": "doctor",
+    //     "password": "mypassword"
+    // }
+    //
+    // The decoded information is stored in $in so that PHP
+    // can access the submitted login fields.
     $in = body();
 
-    // Extracts the email, selected role and password from the request.
+    // Extracts the email address from the submitted JSON data.
+    //
+    // $in['email'] accesses the email field.
+    // The ?? operator provides an empty string if the field does not exist.
+    // trim() removes unnecessary whitespace from the beginning and end
+    // of the submitted email address.
+    //
+    // This helps prevent accidental spaces from affecting the email lookup.
     $email = trim($in['email'] ?? '');
+
+    // Extracts the selected user role from the JSON request.
+    //
+    // The role identifies which type of MediLink account is attempting
+    // to log in, such as admin, doctor, patient, or staff.
+    //
+    // If the role field is missing, the ?? operator assigns an empty string.
     $role = $in['role'] ?? '';
+
+    // Extracts the password entered by the user.
+    //
+    // If the password field is missing, an empty string is assigned.
+    // The extracted password will later be checked against
+    // the password hash stored in the database.
     $password = $in['password'] ?? '';
 
-    // Validates whether all required login information has been provided.
+    // Performs server-side validation of the submitted login information.
+    //
+    // The login request is rejected if any of the following conditions
+    // is true:
+    //
+    // !$email:
+    // Checks whether the email value is empty.
+    //
+    // !$password:
+    // Checks whether the password value is empty.
+    //
+    // !isset(HOME[$role]):
+    // HOME is the role-to-dashboard mapping constant defined in auth.php.
+    // HOME[$role] checks whether the submitted role exists as a valid
+    // key in that mapping.
+    //
+    // isset() returns true if the specified entry exists and is not null.
+    // The ! operator reverses the result, so an invalid or missing role
+    // causes the validation to fail.
+    //
+    // The || operator means OR.
+    // Therefore, if even one of these conditions is true,
+    // the login request is rejected.
     if (
         !$email ||
         !$password ||
         !isset(HOME[$role])
     ) {
-        // Sends an error response with HTTP 400 if required information is missing.
+        // Sends a JSON error response to the browser.
+        //
+        // json_out() is a helper function from auth.php.
+        // It sets the HTTP response status, defines the response content
+        // type as JSON, outputs the supplied data, and stops execution.
+        //
+        // 'status' communicates that the request failed.
+        // 'message' explains which information is required.
+        //
+        // HTTP 400 means Bad Request.
+        // It indicates that the client submitted incomplete or invalid
+        // required information.
+        //
+        // Because json_out() calls exit, the remaining login code
+        // will not execute after this error response.
         json_out([
             'status' => 'error',
             'message' => 'Email, password and role are required'
         ], 400);
     }
 
-    // Prepares a database query to find an active user with the submitted email and role.
+    // Prepares an SQL query to search for the submitted user's account
+    // in the users table of the MediLink database.
+    //
+    // db() is a database helper function loaded through auth.php.
+    // It provides the database connection, usually as a PDO object.
+    //
+    // prepare() creates a prepared SQL statement.
+    // The question marks (?) are placeholders for values that will
+    // be supplied separately when the statement is executed.
+    //
+    // SELECT user_id, email, role, password_hash:
+    // Retrieves four specific columns from the matching user record:
+    //
+    // user_id:
+    // The unique identifier of the user.
+    //
+    // email:
+    // The user's registered email address.
+    //
+    // role:
+    // The account's assigned role in MediLink.
+    //
+    // password_hash:
+    // The securely hashed password stored in the database.
+    //
+    // FROM users:
+    // Specifies that the information will be retrieved from the users table.
+    //
+    // WHERE email = ? AND role = ?:
+    // Searches for an account whose email and role both match
+    // the values submitted by the user.
+    //
+    // AND is important here because both conditions must be satisfied.
+    //
+    // AND is_active = 1:
+    // Ensures that only active accounts are considered.
+    // Accounts with is_active set to 0 are excluded from the result.
+    //
+    // Using placeholders in a prepared statement helps protect
+    // the database query against SQL injection.
+    //
+    // At this stage, the query is prepared but has not yet been executed.
+    // The submitted email and role will be supplied in a later statement.
     $stmt = db()->prepare(
         'SELECT user_id, email, role, password_hash
          FROM users
          WHERE email = ? AND role = ? AND is_active = 1'
     );
-
     // Executes the query using the submitted email and role.
     $stmt->execute([$email, $role]);
 
