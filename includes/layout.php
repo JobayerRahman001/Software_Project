@@ -1,15 +1,28 @@
 <?php
-// Shared page frame: sidebar + top bar. Every dashboard page calls page_start() and page_end.
-// require_once prevents auth.php from being included more than once.
+// Shared page layout for all MediLink dashboard pages.
+// This file provides the common structure that appears on every dashboard:
+// a sidebar for navigation, a top navigation bar, and the main content area.
+// Each dashboard page calls page_start() to open this layout
+// and page_end() to close it.
+
+// require_once includes auth.php only once, even if another included file
+// has already loaded it. This prevents duplicate declarations and ensures
+// that session handling, database connection settings, and authentication
+// helper functions are available in this file.
 require_once __DIR__ . '/auth.php';
 
 // [file, label, icon, roles that can see it]
-// MENU stores the navigation menu information for MediLink.
-// Each array contains:
-// 1. Page filename
-// 2. Menu label displayed to the user
-// 3. Font Awesome icon class
-// 4. User roles permitted to see the menu item
+// MENU is a constant array that defines the navigation items available in MediLink.
+// Each inner array represents one menu item and contains four pieces of information:
+//
+// 1. file  – The PHP filename that opens when the menu item is clicked.
+// 2. label – The text displayed beside the icon in the sidebar.
+// 3. icon  – The Font Awesome CSS class used to display the menu icon.
+// 4. roles – An array of user roles allowed to see and use that menu item.
+//
+// This role-based menu structure ensures that users only see navigation options
+// relevant to their responsibilities. For example, patients cannot see
+// administrative patient-management options.
 const MENU = [
     ['patient-management.php',      'Patients',               'fa-user-injured',        ['admin', 'doctor', 'staff']],
     ['doctor-management.php',       'Doctors & Appointments', 'fa-user-md',             ['admin', 'doctor', 'staff']],
@@ -19,61 +32,145 @@ const MENU = [
     ['smart-recommendations.php',   'Smart Recommendations',  'fa-lightbulb',           ['admin', 'doctor', 'datascientist', 'patient']],
 ];
 
-// page_start() creates the beginning section of a dashboard page.
-// $title is the page title displayed in the browser tab and top bar.
-// $roles contains the roles allowed to access this page.
-// : array means this function returns an array.
+// page_start() is responsible for generating the common beginning structure
+// of every MediLink dashboard page.
+//
+// $title receives the name of the current page. It is used in the browser tab
+// and displayed as the heading in the dashboard's top navigation bar.
+//
+// $roles is an optional array containing the user roles permitted to access
+// the current page. It is passed to the authentication function for permission checking.
+//
+// The return type ": array" indicates that this function returns an array,
+// specifically the authenticated user's information.
 function page_start(string $title, array $roles = []): array {
 
-    // Checks whether the user is logged in and has permission to access this page.
-    // If access is denied, require_page_login() redirects the user.
-    // The authenticated user's information is stored in $user.
+    // Calls require_page_login() from auth.php to verify the current user's access.
+    // First, it checks whether a user is logged in.
+    // Then, if $roles is not empty, it checks whether the user's role
+    // is included in the list of roles allowed to access this page.
+    //
+    // If the user is not logged in, the function redirects them to the login page.
+    // If the user is logged in but has an unauthorized role, it redirects them
+    // to their appropriate dashboard.
+    //
+    // If access is permitted, the authenticated user's information is returned
+    // and stored in the $user variable for use throughout this layout.
     $user = require_page_login($roles);
 
-    // basename() extracts only the filename from the current script path.
-    // This is used to identify which sidebar menu item is currently active.
+    // $_SERVER['SCRIPT_NAME'] contains the path of the PHP file currently running.
+    // basename() extracts only the filename from that path.
+    //
+    // For example:
+    // If the current path is "/MediLink/dashboards/patient-management.php",
+    // basename() returns "patient-management.php".
+    //
+    // The filename is stored in $current so the sidebar can identify
+    // which navigation item belongs to the currently opened page.
     $current = basename($_SERVER['SCRIPT_NAME']);
 
-    // Builds the navigation links for the current user.
-    // array_merge() combines the dashboard link with the permitted MENU items.
-    // The first array creates the dashboard menu item using the user's HOME entry.
-    // array_filter() removes menu items that the user's role is not permitted to see.
-    // fn($m) => ... is a PHP arrow function that checks the permitted roles.
-    // $m[3] contains the allowed roles for each menu item.
+    // Creates the navigation links that will appear in the dashboard sidebar.
+    //
+    // array_merge() combines two arrays into one:
+    //
+    // First array:
+    // Creates the Dashboard menu item using the dashboard filename
+    // associated with the currently logged-in user's role.
+    //
+    // HOME[$user['role']] retrieves the correct dashboard filename
+    // from the HOME constant defined in auth.php.
+    //
+    // Second array:
+    // array_filter() checks every item inside the MENU array.
+    // It keeps only the menu items whose permitted-role list includes
+    // the currently logged-in user's role.
+    //
+    // fn($m) => ... is a PHP arrow function.
+    // Here, $m represents one individual menu item from the MENU array.
+    //
+    // $m[3] accesses the fourth element of that menu item,
+    // which contains the array of roles allowed to see it.
+    //
+    // in_array() checks whether the current user's role exists
+    // inside that permitted-role array.
+    //
+    // Finally, array_merge() combines the Dashboard link and the filtered
+    // menu items into one array stored in $links.
     $links = array_merge([[HOME[$user['role']], 'Dashboard', 'fa-home', []]], array_filter(MENU, fn($m) => in_array($user['role'], $m[3])));
     ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Defines the character encoding for the page. -->
+  <!-- Declares UTF-8 character encoding.
+       It allows the browser to correctly display letters, numbers,
+       symbols, and special characters used throughout the page. -->
   <meta charset="UTF-8">
 
-  <!-- Makes the dashboard responsive on different screen sizes. -->
+  <!-- Configures the page viewport for responsive design.
+       width=device-width makes the page width match the device screen.
+       initial-scale=1 sets the initial zoom level to 100%.
+       Together, these settings help the dashboard display properly
+       on desktops, tablets, and mobile devices. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Displays the dynamic page title followed by MediLink in the browser tab. -->
+  <!-- Sets the browser tab title dynamically.
+       htmlspecialchars() converts special HTML characters in $title
+       into safe HTML entities before displaying the value.
+       This helps prevent unwanted HTML or script injection.
+       " - MediLink" is added after the page title to identify the application. -->
   <title><?= htmlspecialchars($title) ?> - MediLink</title>
 
-  <!-- Loads the Inter font from Google Fonts. -->
+  <!-- Imports the Inter font family from Google Fonts.
+       The URL requests font weights 400, 500, 600, and 700.
+       These represent regular, medium, semibold, and bold text.
+       The imported font can then be used by the shared CSS stylesheet. -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Loads Font Awesome icons used throughout the dashboard. -->
+  <!-- Loads Font Awesome version 6.5.1.
+       This external stylesheet provides icon classes such as
+       fa-user-injured, fa-home, and fa-brain.
+       These icons are used in the sidebar, buttons, and other dashboard elements. -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Loads the shared CSS stylesheet for MediLink. -->
+  <!-- Connects the dashboard to the shared MediLink CSS file.
+       The stylesheet controls the visual appearance of the dashboard,
+       including colors, fonts, spacing, sidebar, top bar, cards,
+       tables, buttons, forms, and responsive layouts.
+       The relative path ../css/style.css points to the CSS folder
+       one directory level above the current dashboard folder. -->
   <link rel="stylesheet" href="../css/style.css">
 
-  <!-- Loads Chart.js for displaying charts and graphs. -->
+  <!-- Loads Chart.js version 4, a JavaScript library for creating charts.
+       Dashboard pages can use this library to display information
+       through visual representations such as bar charts, line charts,
+       and other statistical graphs. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 
-  <!-- Passes the logged-in user's role and information from PHP to JavaScript.
-       ROLE contains the user's role.
-       ME contains the complete user information stored in $user.
-       json_encode() converts PHP values into JavaScript-compatible JSON. -->
+  <!-- Transfers information from PHP into JavaScript.
+       PHP executes on the server, while JavaScript executes in the browser.
+       json_encode() converts the PHP values into valid JSON so that
+       JavaScript can safely receive and use them.
+
+       ROLE:
+       Stores the role of the currently logged-in user.
+       Example: "admin", "doctor", "patient", or "staff".
+
+       ME:
+       Stores the authenticated user's information from the $user array,
+       such as the user's ID, name, email, and role, depending on
+       the information available in the session.
+
+       These JavaScript constants allow the shared app.js file and
+       dashboard scripts to access the logged-in user's information
+       without needing to retrieve it again immediately. -->
   <script>const ROLE = <?= json_encode($user['role']) ?>, ME = <?= json_encode($user) ?>;</script>
 
-  <!-- Loads the shared JavaScript functionality for MediLink. -->
+  <!-- Loads the shared JavaScript file used by MediLink.
+       This file contains common interactive functionality that can be
+       reused across dashboard pages, rather than writing the same
+       JavaScript code separately on every page.
+       The relative path ../js/app.js points to the shared JavaScript folder. -->
   <script src="../js/app.js"></script>
 </head>
 <body>
