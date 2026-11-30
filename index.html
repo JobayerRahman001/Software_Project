@@ -1,42 +1,188 @@
 <!DOCTYPE html>
-<!-- Declares that this document uses HTML5. -->
+<!--
+    Declares that this document follows the HTML5 standard.
+
+    HTML5 is the modern version of HTML used to structure webpages.
+    This declaration helps the browser render the page using
+    standard HTML5 rules rather than an older compatibility mode.
+-->
 
 <html lang="en">
-<!-- The root HTML element. lang="en" specifies that the page language is English. -->
+<!--
+    The <html> element is the root element of the entire webpage.
+    All other HTML elements are placed inside this element.
+
+    lang="en" specifies that the primary language of this webpage is English.
+    This information helps browsers, search engines, and screen readers
+    understand which language should be used when processing the page.
+-->
 
 <head>
-    <!-- Contains page metadata, title, external resources and CSS. -->
+    <!--
+        The <head> section contains information about the webpage
+        that is generally not displayed as visible page content.
+
+        It includes metadata, the browser tab title, external resources,
+        font imports, icon libraries, and stylesheet connections.
+    -->
 
     <meta charset="UTF-8">
-    <!-- Sets character encoding to UTF-8 so different characters display correctly. -->
+    <!--
+        Defines the character encoding used by the webpage.
+
+        UTF-8 supports a wide range of characters, including:
+        - English letters
+        - Numbers and punctuation
+        - Special symbols
+        - Characters from different languages
+
+        This helps prevent text from appearing incorrectly
+        when the browser displays the webpage.
+    -->
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Makes the webpage responsive on mobile, tablet and desktop screens. -->
+    <!--
+        Configures how the webpage should be displayed on different devices.
+
+        name="viewport" tells the browser that this metadata controls
+        the visible area of the webpage.
+
+        width=device-width makes the webpage width match the actual
+        width of the device screen.
+
+        initial-scale=1 sets the initial zoom level to 100%.
+
+        These settings are important for responsive web design,
+        allowing MediLink to display properly on desktop computers,
+        tablets, and mobile phones.
+    -->
 
     <meta name="theme-color" content="#0b2340">
-    <!-- Sets the browser theme color on supported mobile browsers. -->
+    <!--
+        Defines the browser interface theme color on supported devices.
+
+        content="#0b2340" specifies a dark blue color.
+
+        Supported mobile browsers may use this color for parts of
+        their browser interface, such as the address bar or toolbar.
+
+        This helps maintain a consistent visual appearance
+        with MediLink's dark blue healthcare design.
+    -->
 
     <title>MediLink | Healthcare Management</title>
-    <!-- Sets the title displayed in the browser tab. -->
+    <!--
+        Sets the title of the webpage.
+
+        This text appears in the browser tab and may also be used
+        as the title when the page is bookmarked.
+
+        "MediLink | Healthcare Management" identifies the application
+        and describes its main purpose.
+    -->
 
     <meta name="description" content="MediLink healthcare management platform. Secure access for patients, doctors and healthcare professionals.">
-    <!-- Provides a short description of MediLink for search engines and previews. -->
+    <!--
+        Provides a short description of the webpage.
+
+        name="description" identifies this metadata as the page description.
+
+        content contains the actual descriptive text about MediLink.
+
+        Search engines may use this description when displaying
+        the webpage in search results.
+
+        It can also be used by other services when generating
+        a preview of the webpage.
+    -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <!-- Establishes an early connection to Google Fonts to improve loading speed. -->
+    <!--
+        Establishes an early connection to the Google Fonts server.
+
+        rel="preconnect" tells the browser to prepare a connection
+        to the specified external domain before the resource is requested.
+
+        This can reduce connection setup time when the browser later
+        downloads the font stylesheet.
+
+        It is a performance optimization that can help fonts load faster.
+    -->
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Establishes an early connection to the Google Fonts resource server. -->
+    <!--
+        Establishes an early connection to Google's font file server.
+
+        fonts.gstatic.com is the domain from which Google Fonts
+        commonly delivers the actual font files.
+
+        crossorigin enables the appropriate cross-origin connection
+        behavior when the browser requests font resources.
+
+        Together with the previous preconnect link, this can reduce
+        the time required to load the external font files.
+    -->
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Imports the Inter font in different font weights. -->
+    <!--
+        Imports the Inter font family from Google Fonts.
+
+        The URL specifies the font family and the font weights required:
+
+        400 = Regular
+        500 = Medium
+        600 = Semi-bold
+        700 = Bold
+        800 = Extra-bold
+
+        rel="stylesheet" tells the browser that the linked resource
+        is a CSS stylesheet.
+
+        display=swap allows the browser to display fallback text
+        while the custom font is loading, then replace it with Inter.
+
+        Once loaded, the Inter font can be used throughout MediLink
+        through CSS font-family declarations.
+    -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Imports Font Awesome icons used throughout the interface. -->
+    <!--
+        Loads Font Awesome version 6.5.1 from the Cloudflare CDN.
+
+        Font Awesome is an external icon library that provides
+        ready-made icons through CSS classes.
+
+        For example, the project can use classes such as:
+        - fa-user       for a user icon
+        - fa-heartbeat  for a healthcare-related icon
+        - fa-lock       for a security icon
+        - fa-calendar   for a calendar icon
+
+        rel="stylesheet" tells the browser to load this resource as CSS.
+
+        Using this library avoids the need to manually create
+        every icon used in the MediLink interface.
+    -->
 
     <link rel="stylesheet" href="css/style.css">
-    <!-- Loads the external MediLink stylesheet. -->
+    <!--
+        Connects the webpage to MediLink's external CSS stylesheet.
 
+        href="css/style.css" specifies the relative path to the stylesheet.
+
+        The browser looks for the css folder and loads style.css from it.
+
+        This stylesheet controls the visual design of the webpage, including:
+        - Background colors and text colors
+        - Font styles and sizes
+        - Layout and spacing
+        - Buttons and input fields
+        - Login and registration sections
+        - Responsive behavior for different screen sizes
+
+        Keeping CSS in a separate file makes the project easier
+        to organize, maintain, and reuse across multiple pages.
+    -->
     <style>
         /* =====================================================
            MEDILINK - LANDING AND AUTHENTICATION DESIGN
