@@ -21,7 +21,7 @@ $isPatient = $_SESSION['user']['role'] === 'patient';
 
 
 <script>
-const canReview = ROLE !== 'patient';   // only staff-side roles can edit predictions
+const canReview = ROLE !== 'patient';   
 const patientField = ROLE === 'patient' ? [] : [['patient_id', 'Patient *', 'patient']];
 
 
