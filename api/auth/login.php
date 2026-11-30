@@ -1,4 +1,3 @@
-
 <?php
 /*
  * MediLink - Login Page
@@ -6,104 +5,129 @@
  * GET: Displays the sign-in page.
  */
 
+// Loads authentication configuration, session handling and shared authentication functions.
 require_once '../../includes/auth.php';
 
+// Defines the relative root path used for navigation and redirects.
 $ROOT = '../../';
 
 /* =========================================================
-   1. LOGIN API - PRESERVED AUTHENTICATION FUNCTIONALITY
+   1. LOGIN API - AUTHENTICATION FUNCTIONALITY
 ========================================================= */
 
+// Checks whether the browser has submitted a POST request.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    // Reads and decodes the JSON request sent by JavaScript.
     $in = body();
 
+    // Extracts the email, selected role and password from the request.
     $email = trim($in['email'] ?? '');
     $role = $in['role'] ?? '';
     $password = $in['password'] ?? '';
 
+    // Validates whether all required login information has been provided.
     if (
         !$email ||
         !$password ||
         !isset(HOME[$role])
     ) {
+        // Sends an error response with HTTP 400 if required information is missing.
         json_out([
             'status' => 'error',
             'message' => 'Email, password and role are required'
         ], 400);
     }
 
+    // Prepares a database query to find an active user with the submitted email and role.
     $stmt = db()->prepare(
         'SELECT user_id, email, role, password_hash
          FROM users
          WHERE email = ? AND role = ? AND is_active = 1'
     );
 
+    // Executes the query using the submitted email and role.
     $stmt->execute([$email, $role]);
 
+    // Retrieves the matching user record from the database.
     $user = $stmt->fetch();
 
+    // Checks whether the account exists and whether the submitted password matches its stored hash.
     if (
         !$user ||
         !password_verify($password, $user['password_hash'])
     ) {
+        // Returns HTTP 401 when the credentials or selected role are incorrect.
         json_out([
             'status' => 'error',
             'message' => 'Invalid email, password or role'
         ], 401);
     }
 
-    // Find the matching user profile.
+    // Creates a default profile name based on the selected role.
     $profile = [
         'name' => ucfirst($role)
     ];
 
+    // Maps each supported user role to its corresponding profile database table.
     $tables = [
         'patient' => 'patients',
         'doctor' => 'doctors',
         'staff' => 'staff'
     ];
 
+    // Gets the appropriate profile table for the current role.
     $table = $tables[$role] ?? null;
 
+    // Retrieves additional profile information when the role has a separate profile table.
     if ($table) {
 
+        // Prepares a query to find the profile connected to the authenticated user.
         $stmt = db()->prepare(
             "SELECT * FROM `$table` WHERE user_id = ?"
         );
 
+        // Searches for the profile using the authenticated user's ID.
         $stmt->execute([$user['user_id']]);
 
+        // Retrieves the matching profile information.
         if ($row = $stmt->fetch()) {
 
+            // Extracts the first and last names from the profile.
             $firstName = $row['first_name'] ?? '';
             $lastName = $row['last_name'] ?? '';
 
+            // Combines the first and last names into a single full name.
             $name = trim($firstName . ' ' . $lastName);
 
+            // Updates the profile name if a valid name is available.
             if ($name !== '') {
                 $profile['name'] = $name;
             }
 
+            // Stores the patient ID or doctor ID when available.
             $profile['patient_id'] = $row['patient_id'] ?? null;
             $profile['doctor_id'] = $row['doctor_id'] ?? null;
         }
     }
 
-    // Create a new secure session.
+    // Generates a new session ID to protect against session fixation attacks.
     session_regenerate_id(true);
 
+    // Stores the authenticated user's information in the PHP session.
     $_SESSION['user'] = [
         'user_id' => $user['user_id'],
         'email' => $user['email'],
         'role' => $role
     ] + $profile;
 
+    // Sends a successful login response containing the appropriate dashboard destination.
     json_out([
         'status' => 'success',
         'redirect' => 'dashboards/' . HOME[$role]
     ]);
 
+    // Stops further PHP execution after sending the API response.
     exit;
 }
 
@@ -111,11 +135,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
    2. PAGE INITIALIZATION
 ========================================================= */
 
+// Sets the response content type to HTML and UTF-8 encoding.
 header('Content-Type: text/html; charset=utf-8');
 
-// Redirect users who are already signed in.
+// Checks whether a user is already logged in.
 $current = $_SESSION['user']['role'] ?? null;
 
+// Redirects an already authenticated user to their role-specific dashboard.
 if ($current && isset(HOME[$current])) {
 
     header(
@@ -125,7 +151,7 @@ if ($current && isset(HOME[$current])) {
     exit;
 }
 
-// Available role labels.
+// Defines the human-readable names displayed for different user roles.
 $labels = [
     'patient' => 'Patient',
     'doctor' => 'Doctor',
@@ -136,17 +162,19 @@ $labels = [
     'insurance' => 'Insurance'
 ];
 
-// Get roles directly from the authentication configuration.
+// Retrieves the available roles from the shared authentication configuration.
 $roles = array_keys(HOME);
 
-// Keep patient first without changing the other roles' order.
+// Finds the position of the patient role in the available roles array.
 $patientIndex = array_search('patient', $roles, true);
 
+// Moves Patient to the first position without changing the order of the other roles.
 if ($patientIndex !== false) {
     array_splice($roles, $patientIndex, 1);
     array_unshift($roles, 'patient');
 }
 
+// Creates a helper function to safely escape dynamic values before displaying them in HTML.
 $e = fn($value) => htmlspecialchars(
     (string)$value,
     ENT_QUOTES,
@@ -159,17 +187,24 @@ $e = fn($value) => htmlspecialchars(
 
 <head>
 
+    <!-- Defines the character encoding used by the webpage. -->
     <meta charset="UTF-8">
+
+    <!-- Makes the login page responsive on mobile devices and different screen sizes. -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <!-- Sets the title displayed in the browser tab. -->
     <title>Sign In | MediLink</title>
 
+    <!-- Defines the browser theme color and webpage description. -->
     <meta name="theme-color" content="#0b2340">
     <meta name="description" content="Secure sign-in to MediLink healthcare management platform.">
 
+    <!-- Establishes early connections to Google Fonts servers. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
+    <!-- Imports the Inter font family used throughout the login page. -->
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
@@ -181,6 +216,7 @@ $e = fn($value) => htmlspecialchars(
            3. DESIGN SYSTEM
         ===================================================== */
 
+        /* Defines reusable colors, typography, border radius and shadow variables. */
         :root {
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
@@ -206,17 +242,20 @@ $e = fn($value) => htmlspecialchars(
                 0 20px 60px rgba(15, 35, 60, 0.09);
         }
 
+        /* Removes default browser margins and padding and standardizes element sizing. */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        /* Sets the minimum page height and enables smooth scrolling. */
         html {
             min-height: 100%;
             scroll-behavior: smooth;
         }
 
+        /* Defines the overall page typography, background and text appearance. */
         body {
             min-height: 100vh;
             font-family: var(--font);
@@ -225,16 +264,19 @@ $e = fn($value) => htmlspecialchars(
             -webkit-font-smoothing: antialiased;
         }
 
+        /* Makes buttons, input fields and dropdowns inherit the webpage font. */
         button,
         input,
         select {
             font: inherit;
         }
 
+        /* Changes the cursor to indicate that buttons are clickable. */
         button {
             cursor: pointer;
         }
 
+        /* Removes default underlines and inherits the surrounding text color for links. */
         a {
             text-decoration: none;
             color: inherit;
@@ -244,6 +286,7 @@ $e = fn($value) => htmlspecialchars(
            4. MAIN LAYOUT
         ===================================================== */
 
+        /* Creates the main two-column layout for the promotional panel and login form. */
         .shell {
             min-height: 100vh;
 
@@ -258,6 +301,7 @@ $e = fn($value) => htmlspecialchars(
            5. LEFT HERO SECTION
         ===================================================== */
 
+        /* Styles the left promotional section with a dark healthcare-themed background. */
         .visual-panel {
             position: relative;
 
@@ -293,6 +337,7 @@ $e = fn($value) => htmlspecialchars(
                 );
         }
 
+        /* Adds a decorative grid pattern over the left panel. */
         .visual-panel::before {
             content: "";
 
@@ -316,6 +361,7 @@ $e = fn($value) => htmlspecialchars(
             pointer-events: none;
         }
 
+        /* Creates decorative circular outlines in the background. */
         .visual-panel::after {
             content: "";
 
@@ -338,6 +384,7 @@ $e = fn($value) => htmlspecialchars(
             pointer-events: none;
         }
 
+        /* Keeps the left panel content above its decorative background elements. */
         .visual-inner {
             position: relative;
             z-index: 1;
@@ -348,8 +395,7 @@ $e = fn($value) => htmlspecialchars(
             height: 100%;
         }
 
-        /* Brand */
-
+        /* Styles the MediLink brand name and logo alignment. */
         .brand {
             display: flex;
             align-items: center;
@@ -360,6 +406,7 @@ $e = fn($value) => htmlspecialchars(
             letter-spacing: -0.5px;
         }
 
+        /* Creates the colored square background behind the MediLink logo. */
         .brand-symbol {
             width: 44px;
             height: 44px;
@@ -382,15 +429,18 @@ $e = fn($value) => htmlspecialchars(
                 0 8px 25px rgba(20,184,166,0.25);
         }
 
+        /* Controls the dimensions of the logo SVG. */
         .brand-symbol svg {
             width: 25px;
             height: 25px;
         }
 
+        /* Sets the brand text color to white. */
         .brand span:last-child {
             color: white;
         }
 
+        /* Styles the small subtitle underneath the MediLink brand name. */
         .brand small {
             display: block;
 
@@ -403,8 +453,7 @@ $e = fn($value) => htmlspecialchars(
             text-transform: uppercase;
         }
 
-        /* Hero content */
-
+        /* Styles and positions the main promotional text in the left panel. */
         .hero-content {
             max-width: 610px;
 
@@ -413,6 +462,7 @@ $e = fn($value) => htmlspecialchars(
             padding: 50px 0;
         }
 
+        /* Creates the small label above the main promotional heading. */
         .eyebrow {
             display: inline-flex;
             align-items: center;
@@ -436,6 +486,7 @@ $e = fn($value) => htmlspecialchars(
             margin-bottom: 27px;
         }
 
+        /* Creates the small teal indicator beside the promotional label. */
         .eyebrow-dot {
             width: 7px;
             height: 7px;
@@ -448,6 +499,7 @@ $e = fn($value) => htmlspecialchars(
                 0 0 12px rgba(20,184,166,0.9);
         }
 
+        /* Controls the typography and spacing of the main promotional heading. */
         .hero-title {
             max-width: 610px;
 
@@ -462,10 +514,12 @@ $e = fn($value) => htmlspecialchars(
             letter-spacing: -2.3px;
         }
 
+        /* Highlights a selected phrase in the promotional heading using teal. */
         .hero-title span {
             color: #40d5c2;
         }
 
+        /* Styles the descriptive paragraph below the main heading. */
         .hero-description {
             max-width: 470px;
 
@@ -482,6 +536,7 @@ $e = fn($value) => htmlspecialchars(
            6. ECG ANIMATION CARD
         ===================================================== */
 
+        /* Creates the glass-style card that contains the animated ECG waveform. */
         .wave-card {
             position: relative;
 
@@ -508,6 +563,7 @@ $e = fn($value) => htmlspecialchars(
             animation: floatCard 4.5s ease-in-out infinite;
         }
 
+        /* Defines the floating animation of the ECG card. */
         @keyframes floatCard {
             0%, 100% {
                 transform: translateY(0);
@@ -518,6 +574,7 @@ $e = fn($value) => htmlspecialchars(
             }
         }
 
+        /* Arranges the ECG card heading and connection status. */
         .wave-header {
             display: flex;
             align-items: center;
@@ -529,12 +586,14 @@ $e = fn($value) => htmlspecialchars(
             font-weight: 600;
         }
 
+        /* Aligns the small indicator and healthcare technology label. */
         .wave-label {
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+        /* Styles the indicator inside the ECG card heading. */
         .wave-label span {
             width: 7px;
             height: 7px;
@@ -544,10 +603,12 @@ $e = fn($value) => htmlspecialchars(
             background: var(--teal);
         }
 
+        /* Gives the Connected status a teal appearance. */
         .wave-status {
             color: #6fe0d1;
         }
 
+        /* Defines the canvas area where JavaScript draws the ECG waveform. */
         #ecg {
             display: block;
 
@@ -557,6 +618,7 @@ $e = fn($value) => htmlspecialchars(
             margin-top: 10px;
         }
 
+        /* Creates a three-column layout for the platform feature highlights. */
         .feature-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -566,6 +628,7 @@ $e = fn($value) => htmlspecialchars(
             margin-top: 25px;
         }
 
+        /* Aligns each feature icon with its descriptive text. */
         .feature {
             display: flex;
             align-items: center;
@@ -577,6 +640,7 @@ $e = fn($value) => htmlspecialchars(
             font-weight: 500;
         }
 
+        /* Sets the size and color of the feature SVG icons. */
         .feature svg {
             width: 17px;
             height: 17px;
@@ -586,6 +650,7 @@ $e = fn($value) => htmlspecialchars(
             color: #42d4c1;
         }
 
+        /* Styles the copyright information at the bottom of the promotional panel. */
         .visual-footer {
             position: relative;
             z-index: 1;
@@ -599,6 +664,7 @@ $e = fn($value) => htmlspecialchars(
            7. RIGHT LOGIN PANEL
         ===================================================== */
 
+        /* Centers the login form vertically and horizontally in the right panel. */
         .auth-panel {
             min-height: 100vh;
 
@@ -610,6 +676,7 @@ $e = fn($value) => htmlspecialchars(
             background: var(--background);
         }
 
+        /* Sets the maximum width of the login form and adds an entrance animation. */
         .auth-container {
             width: 100%;
             max-width: 440px;
@@ -617,6 +684,7 @@ $e = fn($value) => htmlspecialchars(
             animation: appear 0.65s ease both;
         }
 
+        /* Defines the login form's entrance animation. */
         @keyframes appear {
             from {
                 opacity: 0;
@@ -629,14 +697,17 @@ $e = fn($value) => htmlspecialchars(
             }
         }
 
+        /* Hides the mobile-specific brand until a responsive breakpoint requires it. */
         .mobile-brand {
             display: none;
         }
 
+        /* Adds spacing below the welcome heading section. */
         .welcome {
             margin-bottom: 31px;
         }
 
+        /* Styles the small Welcome Back label. */
         .welcome-tag {
             margin-bottom: 12px;
 
@@ -649,6 +720,7 @@ $e = fn($value) => htmlspecialchars(
             text-transform: uppercase;
         }
 
+        /* Styles the main login heading. */
         .welcome h2 {
             color: #142b45;
 
@@ -659,6 +731,7 @@ $e = fn($value) => htmlspecialchars(
             letter-spacing: -1.4px;
         }
 
+        /* Styles the explanatory text underneath the login heading. */
         .welcome p {
             margin-top: 9px;
 
@@ -673,10 +746,12 @@ $e = fn($value) => htmlspecialchars(
            8. FORM FIELDS
         ===================================================== */
 
+        /* Adds vertical spacing between the role, email and password fields. */
         .field {
             margin-bottom: 21px;
         }
 
+        /* Styles the labels displayed above each form field. */
         .field label {
             display: block;
 
@@ -688,10 +763,12 @@ $e = fn($value) => htmlspecialchars(
             font-weight: 700;
         }
 
+        /* Provides a positioning reference for the input icons and password button. */
         .input-wrap {
             position: relative;
         }
 
+        /* Positions the SVG icons inside the input fields. */
         .input-icon {
             position: absolute;
 
@@ -708,6 +785,7 @@ $e = fn($value) => htmlspecialchars(
             pointer-events: none;
         }
 
+        /* Applies common styling to the email input, password input and role dropdown. */
         .input-wrap input,
         .input-wrap select {
             width: 100%;
@@ -732,10 +810,12 @@ $e = fn($value) => htmlspecialchars(
                 background 0.2s;
         }
 
+        /* Changes the placeholder text color inside input fields. */
         .input-wrap input::placeholder {
             color: #a6b3c2;
         }
 
+        /* Customizes the appearance of the role dropdown. */
         .input-wrap select {
             appearance: none;
 
@@ -751,6 +831,7 @@ $e = fn($value) => htmlspecialchars(
             background-position: right 17px center;
         }
 
+        /* Highlights an input field when the user clicks or focuses on it. */
         .input-wrap input:focus,
         .input-wrap select:focus {
             border-color: var(--primary);
@@ -761,6 +842,7 @@ $e = fn($value) => htmlspecialchars(
                 0 0 0 4px rgba(37,99,235,0.10);
         }
 
+        /* Highlights fields that JavaScript has marked as invalid. */
         .input-wrap [aria-invalid="true"] {
             border-color: var(--danger) !important;
 
@@ -770,10 +852,12 @@ $e = fn($value) => htmlspecialchars(
 
         /* Password button */
 
+        /* Adds extra right-side space inside the password field for the Show/Hide button. */
         .password-input {
             padding-right: 82px !important;
         }
 
+        /* Positions and styles the Show/Hide password button. */
         .toggle {
             position: absolute;
 
@@ -795,10 +879,12 @@ $e = fn($value) => htmlspecialchars(
             font-weight: 700;
         }
 
+        /* Adds a light background when the user hovers over the password button. */
         .toggle:hover {
             background: #eff5ff;
         }
 
+        /* Displays a visible focus outline when navigating with a keyboard. */
         .toggle:focus-visible {
             outline: 2px solid var(--primary);
         }
@@ -807,6 +893,7 @@ $e = fn($value) => htmlspecialchars(
            9. ERROR MESSAGE
         ===================================================== */
 
+        /* Defines the default hidden appearance of login error messages. */
         .msg {
             display: none;
 
@@ -825,12 +912,14 @@ $e = fn($value) => htmlspecialchars(
             line-height: 1.5;
         }
 
+        /* Makes the error message visible when JavaScript adds the show class. */
         .msg.show {
             display: block;
 
             animation: messageIn 0.2s ease;
         }
 
+        /* Defines the appearance animation for error messages. */
         @keyframes messageIn {
             from {
                 opacity: 0;
@@ -847,6 +936,7 @@ $e = fn($value) => htmlspecialchars(
            10. SIGN IN BUTTON
         ===================================================== */
 
+        /* Styles the main login submission button. */
         .submit {
             display: flex;
             align-items: center;
@@ -880,6 +970,7 @@ $e = fn($value) => htmlspecialchars(
                 background 0.2s;
         }
 
+        /* Adds a hover effect to the login button. */
         .submit:hover {
             transform: translateY(-2px);
 
@@ -887,21 +978,25 @@ $e = fn($value) => htmlspecialchars(
                 0 13px 27px rgba(37,99,235,0.30);
         }
 
+        /* Removes the raised effect when the button is actively clicked. */
         .submit:active {
             transform: translateY(0);
         }
 
+        /* Adds a keyboard-accessible focus outline to the login button. */
         .submit:focus-visible {
             outline: 3px solid #93b4ff;
             outline-offset: 3px;
         }
 
+        /* Makes the login button appear inactive while a request is processing. */
         .submit:disabled {
             opacity: 0.7;
             cursor: progress;
             transform: none;
         }
 
+        /* Controls the arrow icon displayed inside the login button. */
         .submit svg {
             width: 19px;
             height: 19px;
@@ -911,6 +1006,7 @@ $e = fn($value) => htmlspecialchars(
            11. REGISTER LINK AND FOOTER
         ===================================================== */
 
+        /* Centers the registration link underneath the login form. */
         .alt {
             margin-top: 25px;
 
@@ -921,6 +1017,7 @@ $e = fn($value) => htmlspecialchars(
             font-size: 0.88rem;
         }
 
+        /* Highlights the Create an account link. */
         .alt a {
             color: var(--primary);
 
@@ -929,11 +1026,13 @@ $e = fn($value) => htmlspecialchars(
             transition: color 0.2s;
         }
 
+        /* Changes the registration link appearance when hovered. */
         .alt a:hover {
             color: var(--primary-dark);
             text-decoration: underline;
         }
 
+        /* Aligns the security message and its icon below the registration link. */
         .security-note {
             display: flex;
             align-items: center;
@@ -947,6 +1046,7 @@ $e = fn($value) => htmlspecialchars(
             font-size: 0.76rem;
         }
 
+        /* Sets the size and color of the security icon. */
         .security-note svg {
             width: 15px;
             height: 15px;
@@ -958,6 +1058,7 @@ $e = fn($value) => htmlspecialchars(
            12. RESPONSIVE DESIGN
         ===================================================== */
 
+        /* Adjusts the two-column layout for medium-sized screens. */
         @media (max-width: 1000px) {
 
             .shell {
@@ -974,6 +1075,7 @@ $e = fn($value) => htmlspecialchars(
                 font-size: 2.8rem;
             }
 
+            /* Stacks the feature highlights vertically on medium screens. */
             .feature-row {
                 grid-template-columns: 1fr;
                 gap: 10px;
@@ -981,6 +1083,7 @@ $e = fn($value) => htmlspecialchars(
 
         }
 
+        /* Changes the login page into a single-column layout on smaller screens. */
         @media (max-width: 800px) {
 
             .shell {
@@ -997,8 +1100,7 @@ $e = fn($value) => htmlspecialchars(
                 padding: 42px 0 10px;
             }
 
-            .hero-title {
-                max-width: 650px;
+            .hero-title {                max-width: 650px;
 
                 font-size: 2.5rem;
             }
@@ -1011,14 +1113,17 @@ $e = fn($value) => htmlspecialchars(
                 margin-top: 25px;
             }
 
+            /* Restores the three-column feature layout on tablet screens. */
             .feature-row {
                 grid-template-columns: repeat(3, 1fr);
             }
 
+            /* Hides the copyright footer on smaller screens. */
             .visual-footer {
                 display: none;
             }
 
+            /* Removes the full-screen height requirement from the login panel. */
             .auth-panel {
                 min-height: auto;
 
@@ -1027,6 +1132,7 @@ $e = fn($value) => htmlspecialchars(
 
         }
 
+        /* Adjusts typography, spacing and layout for mobile phones. */
         @media (max-width: 480px) {
 
             .visual-panel {
@@ -1054,10 +1160,12 @@ $e = fn($value) => htmlspecialchars(
                 padding: 14px;
             }
 
+            /* Reduces the ECG canvas height on mobile devices. */
             #ecg {
                 height: 80px;
             }
 
+            /* Displays feature highlights vertically on narrow screens. */
             .feature-row {
                 grid-template-columns: 1fr;
             }
@@ -1076,6 +1184,7 @@ $e = fn($value) => htmlspecialchars(
            13. REDUCED MOTION ACCESSIBILITY
         ===================================================== */
 
+        /* Reduces animations for users who prefer reduced motion. */
         @media (prefers-reduced-motion: reduce) {
 
             *,
@@ -1095,22 +1204,25 @@ $e = fn($value) => htmlspecialchars(
 
 <body>
 
+<!-- Main container holding the promotional section and login form. -->
 <div class="shell">
 
     <!-- ================================================
          LEFT HERO PANEL
     ================================================= -->
 
+    <!-- Displays MediLink branding, platform information and ECG animation. -->
     <aside class="visual-panel">
 
         <div class="visual-inner">
 
-            <!-- MediLink brand -->
+            <!-- MediLink brand and homepage navigation link. -->
 
             <a href="<?= $ROOT ?>index.html" class="brand">
 
                 <span class="brand-symbol">
 
+                    <!-- SVG creates the medical plus symbol in the brand logo. -->
                     <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -1123,6 +1235,7 @@ $e = fn($value) => htmlspecialchars(
 
                 </span>
 
+                <!-- Displays the platform name and its subtitle. -->
                 <span>
                     MediLink
                     <small>Healthcare Management</small>
@@ -1131,10 +1244,11 @@ $e = fn($value) => htmlspecialchars(
             </a>
 
 
-            <!-- Main content -->
+            <!-- Main promotional content of the login page. -->
 
             <div class="hero-content">
 
+                <!-- Identifies MediLink as a connected healthcare platform. -->
                 <div class="eyebrow">
 
                     <span class="eyebrow-dot"></span>
@@ -1144,6 +1258,7 @@ $e = fn($value) => htmlspecialchars(
                 </div>
 
 
+                <!-- Main heading introducing the healthcare platform. -->
                 <h1 class="hero-title">
 
                     Better care starts with
@@ -1153,6 +1268,7 @@ $e = fn($value) => htmlspecialchars(
                 </h1>
 
 
+                <!-- Brief description of the purpose and features of MediLink. -->
                 <p class="hero-description">
 
                     One secure platform connecting patients,
@@ -1163,12 +1279,13 @@ $e = fn($value) => htmlspecialchars(
                 </p>
 
 
-                <!-- ECG animation -->
+                <!-- ECG animation card. -->
 
                 <div class="wave-card">
 
                     <div class="wave-header">
 
+                        <!-- Displays the healthcare technology label. -->
                         <div class="wave-label">
 
                             <span></span>
@@ -1177,12 +1294,14 @@ $e = fn($value) => htmlspecialchars(
 
                         </div>
 
+                        <!-- Displays the connection status. -->
                         <div class="wave-status">
                             Connected
                         </div>
 
                     </div>
 
+                    <!-- JavaScript uses this canvas to draw the animated ECG waveform. -->
                     <canvas
                         id="ecg"
                         aria-hidden="true"
@@ -1191,10 +1310,11 @@ $e = fn($value) => htmlspecialchars(
                 </div>
 
 
-                <!-- Features -->
+                <!-- Highlights three important MediLink platform features. -->
 
                 <div class="feature-row">
 
+                    <!-- Feature 1: Secure Access. -->
                     <div class="feature">
 
                         <svg
@@ -1212,6 +1332,7 @@ $e = fn($value) => htmlspecialchars(
                     </div>
 
 
+                    <!-- Feature 2: Role-Based Workspaces. -->
                     <div class="feature">
 
                         <svg
@@ -1229,6 +1350,7 @@ $e = fn($value) => htmlspecialchars(
                     </div>
 
 
+                    <!-- Feature 3: Connected Care. -->
                     <div class="feature">
 
                         <svg
@@ -1249,6 +1371,7 @@ $e = fn($value) => htmlspecialchars(
             </div>
 
 
+            <!-- Displays the current year and MediLink copyright information. -->
             <div class="visual-footer">
 
                 © <?= date('Y') ?> MediLink. All rights reserved.
@@ -1264,10 +1387,12 @@ $e = fn($value) => htmlspecialchars(
          RIGHT LOGIN PANEL
     ================================================= -->
 
+    <!-- Contains the actual login form and account access information. -->
     <main class="auth-panel">
 
         <div class="auth-container">
 
+            <!-- Welcome message displayed above the login form. -->
             <div class="welcome">
 
                 <div class="welcome-tag">
@@ -1284,11 +1409,11 @@ $e = fn($value) => htmlspecialchars(
             </div>
 
 
-            <!-- Login form -->
+            <!-- Login form: JavaScript handles submission without a page reload. -->
 
             <form id="form" novalidate>
 
-                <!-- ROLE -->
+                <!-- ROLE SELECTION -->
 
                 <div class="field">
 
@@ -1298,6 +1423,7 @@ $e = fn($value) => htmlspecialchars(
 
                     <div class="input-wrap">
 
+                        <!-- SVG user icon for the role dropdown. -->
                         <svg
                             class="input-icon"
                             viewBox="0 0 24 24"
@@ -1310,6 +1436,7 @@ $e = fn($value) => htmlspecialchars(
                         </svg>
 
 
+                        <!-- Dynamically generates role options using PHP. -->
                         <select
                             id="role"
                             name="role"
@@ -1318,6 +1445,7 @@ $e = fn($value) => htmlspecialchars(
 
                             <?php foreach ($roles as $r): ?>
 
+                                <!-- Escapes role values and displays their readable labels. -->
                                 <option value="<?= $e($r) ?>">
                                     <?= $e($labels[$r] ?? ucfirst($r)) ?>
                                 </option>
@@ -1331,7 +1459,7 @@ $e = fn($value) => htmlspecialchars(
                 </div>
 
 
-                <!-- EMAIL -->
+                <!-- EMAIL ADDRESS -->
 
                 <div class="field">
 
@@ -1341,6 +1469,7 @@ $e = fn($value) => htmlspecialchars(
 
                     <div class="input-wrap">
 
+                        <!-- SVG envelope icon for the email field. -->
                         <svg
                             class="input-icon"
                             viewBox="0 0 24 24"
@@ -1352,6 +1481,7 @@ $e = fn($value) => htmlspecialchars(
                             <path d="m3 7 9 6 9-6"/>
                         </svg>
 
+                        <!-- Accepts the user's registered email address. -->
                         <input
                             id="email"
                             name="email"
@@ -1376,6 +1506,7 @@ $e = fn($value) => htmlspecialchars(
 
                     <div class="input-wrap">
 
+                        <!-- SVG lock icon for the password field. -->
                         <svg
                             class="input-icon"
                             viewBox="0 0 24 24"
@@ -1387,6 +1518,7 @@ $e = fn($value) => htmlspecialchars(
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                         </svg>
 
+                        <!-- Accepts the user's account password. -->
                         <input
                             id="password"
                             name="password"
@@ -1397,6 +1529,7 @@ $e = fn($value) => htmlspecialchars(
                             required
                         >
 
+                        <!-- Toggles password visibility through JavaScript. -->
                         <button
                             type="button"
                             class="toggle"
@@ -1414,6 +1547,7 @@ $e = fn($value) => htmlspecialchars(
 
                 <!-- ERROR MESSAGE -->
 
+                <!-- JavaScript displays validation and authentication errors here. -->
                 <div
                     class="msg"
                     id="msg"
@@ -1422,8 +1556,9 @@ $e = fn($value) => htmlspecialchars(
                 ></div>
 
 
-                <!-- SUBMIT -->
+                <!-- SUBMIT BUTTON -->
 
+                <!-- Submits the login form and starts authentication. -->
                 <button
                     class="submit"
                     id="submit"
@@ -1432,6 +1567,7 @@ $e = fn($value) => htmlspecialchars(
 
                     <span>Sign in to your account</span>
 
+                    <!-- Arrow icon indicating the login action. -->
                     <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -1449,8 +1585,7 @@ $e = fn($value) => htmlspecialchars(
             </form>
 
 
-            <!-- REGISTER LINK -->
-
+            <!-- Provides a navigation link for users who do not have an account. -->
             <p class="alt">
 
                 New to MediLink?
@@ -1462,8 +1597,7 @@ $e = fn($value) => htmlspecialchars(
             </p>
 
 
-            <!-- SECURITY -->
-
+            <!-- Displays the security information underneath the login form. -->
             <div class="security-note">
 
                 <svg
@@ -1493,498 +1627,617 @@ $e = fn($value) => htmlspecialchars(
 
 <script>
 
-    const ROOT = <?= json_encode(
-        $ROOT,
-        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-    ) ?>;
+// Receives the relative root directory from PHP and safely converts it into JavaScript.
+const ROOT = <?= json_encode(
+    $ROOT,
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+) ?>;
 
-    const $ = id => document.getElementById(id);
+// Creates a short helper function to select HTML elements by their IDs.
+const $ = id => document.getElementById(id);
 
-    const form = $('form');
-    const msg = $('msg');
+// Stores references to the login form and error message container.
+const form = $('form');
+const msg = $('msg');
 
-    const email = $('email');
-    const pass = $('password');
+// Stores references to the email and password input fields.
+const email = $('email');
+const pass = $('password');
 
-    const btn = $('submit');
+// Stores a reference to the login submit button.
+const btn = $('submit');
 
 
-    // -------------------------------------------------
-    // Display errors
-    // -------------------------------------------------
+// -------------------------------------------------
+// Display errors
+// -------------------------------------------------
 
-    function fail(message, field = null) {
+// Displays an error message and optionally highlights the related input field.
+function fail(message, field = null) {
 
-        msg.textContent = message;
+    // Places the error text inside the message container.
+    msg.textContent = message;
 
-        msg.classList.add('show');
+    // Makes the error message visible.
+    msg.classList.add('show');
 
-        document.querySelectorAll('[aria-invalid="true"]')
-            .forEach(element => {
-                element.removeAttribute('aria-invalid');
-            });
+    // Removes the invalid status from previously highlighted fields.
+    document.querySelectorAll('[aria-invalid="true"]')
+        .forEach(element => {
+            element.removeAttribute('aria-invalid');
+        });
 
-        if (field) {
+    // Highlights and focuses the input field when one is provided.
+    if (field) {
 
-            field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-invalid', 'true');
 
-            field.focus();
-        }
+        field.focus();
+    }
+
+}
+
+
+// -------------------------------------------------
+// Clear errors
+// -------------------------------------------------
+
+// Removes the displayed error message and clears invalid field indicators.
+function clear() {
+
+    // Clears the error text.
+    msg.textContent = '';
+
+    // Hides the error message container.
+    msg.classList.remove('show');
+
+    // Removes invalid status from all previously highlighted inputs.
+    document.querySelectorAll('[aria-invalid="true"]')
+        .forEach(element => {
+            element.removeAttribute('aria-invalid');
+        });
+
+}
+
+
+// Adds input and change event listeners to clear errors when users edit their information.
+[email, pass, $('role')].forEach(element => {
+
+    element.addEventListener('input', clear);
+
+    element.addEventListener('change', clear);
+
+});
+
+
+// -------------------------------------------------
+// Password visibility
+// -------------------------------------------------
+
+// Adds click functionality to the Show/Hide password button.
+$('toggle').addEventListener('click', function () {
+
+    // Checks whether the password is currently hidden.
+    const show = pass.type === 'password';
+
+    // Changes the password field between hidden and visible text.
+    pass.type = show ? 'text' : 'password';
+
+    // Updates the button label.
+    this.textContent = show ? 'Hide' : 'Show';
+
+    // Updates the accessibility state of the button.
+    this.setAttribute(
+        'aria-pressed',
+        String(show)
+    );
+
+    // Updates the accessibility label according to the current password visibility.
+    this.setAttribute(
+        'aria-label',
+        show ? 'Hide password' : 'Show password'
+    );
+
+});
+
+
+// -------------------------------------------------
+// LOGIN SUBMISSION
+// Backend request structure is preserved.
+// -------------------------------------------------
+
+// Handles the login form submission asynchronously without refreshing the page.
+form.addEventListener('submit', async event => {
+
+    // Prevents the browser's default form submission and page reload.
+    event.preventDefault();
+
+    // Clears any previous validation messages.
+    clear();
+
+    // Collects the user's email, password and selected role.
+    const payload = {
+
+        email: email.value.trim(),
+
+        password: pass.value,
+
+        role: $('role').value
+
+    };
+
+
+    // Checks whether the email field is empty.
+    if (!payload.email) {
+
+        fail('Please enter your email address.', email);
+
+        return;
 
     }
 
 
-    // -------------------------------------------------
-    // Clear errors
-    // -------------------------------------------------
+    // Checks whether the entered email follows a valid email format.
+    if (!email.validity.valid) {
 
-    function clear() {
+        fail('Please enter a valid email address.', email);
 
-        msg.textContent = '';
-
-        msg.classList.remove('show');
-
-        document.querySelectorAll('[aria-invalid="true"]')
-            .forEach(element => {
-                element.removeAttribute('aria-invalid');
-            });
+        return;
 
     }
 
 
-    [email, pass, $('role')].forEach(element => {
+    // Checks whether the password field is empty.
+    if (!payload.password) {
 
-        element.addEventListener('input', clear);
+        fail('Please enter your password.', pass);
 
-        element.addEventListener('change', clear);
+        return;
 
-    });
+    }
 
 
-    // -------------------------------------------------
-    // Password visibility
-    // -------------------------------------------------
+    // Disables the submit button to prevent multiple login requests.
+    btn.disabled = true;
 
-    $('toggle').addEventListener('click', function () {
+    // Changes the button text while authentication is processing.
+    btn.querySelector('span').textContent = 'Signing in...';
 
-        const show = pass.type === 'password';
+    // Tracks whether the browser is being redirected after successful login.
+    let redirecting = false;
 
-        pass.type = show ? 'text' : 'password';
 
-        this.textContent = show ? 'Hide' : 'Show';
+    try {
 
-        this.setAttribute(
-            'aria-pressed',
-            String(show)
+        // Sends the login information to the current PHP endpoint using Fetch API.
+        const response = await fetch(
+            location.pathname + location.search,
+            {
+                method: 'POST',
+
+                // Specifies that the request and response use JSON.
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+
+                // Includes the current PHP session cookie in the request.
+                credentials: 'same-origin',
+
+                // Converts the JavaScript payload object into JSON.
+                body: JSON.stringify(payload)
+            }
         );
 
-        this.setAttribute(
-            'aria-label',
-            show ? 'Hide password' : 'Show password'
+
+        // Reads the server's JSON response.
+        // An empty object is used if the response cannot be parsed.
+        const data = await response.json().catch(() => ({}));
+
+
+        // Checks whether authentication succeeded and a dashboard URL was returned.
+        if (
+            response.ok &&
+            data.status === 'success' &&
+            data.redirect
+        ) {
+
+            // Updates the button text to indicate successful authentication.
+            btn.querySelector('span').textContent = 'Signed in successfully';
+
+            // Marks the request as preparing to redirect.
+            redirecting = true;
+
+            // Removes leading slashes from the server-provided redirect path.
+            const redirect = String(data.redirect).replace(/^\/+/, '');
+
+            // Redirects the authenticated user to their role-specific dashboard.
+            window.location.assign(ROOT + redirect);
+
+            return;
+
+        }
+
+
+        // Displays the server error or a default login failure message.
+        fail(
+            data.message ||
+            'Sign-in failed. Check your email, password and selected role.'
         );
 
-    });
+    } catch (error) {
+
+        // Handles network failures or situations where the server cannot be reached.
+        fail(
+            'Cannot reach the server. Please check your connection and try again.'
+        );
+
+        // Logs the technical error in the browser console for debugging.
+        console.error('MediLink login error:', error);
+
+    } finally {
+
+        // Restores the login button when the browser is not redirecting.
+        if (!redirecting) {
+
+            // Enables the submit button again.
+            btn.disabled = false;
+
+            // Restores the original button text.
+            btn.querySelector('span').textContent =
+                'Sign in to your account';
+
+        }
+
+    }
+
+});
 
 
-    // -------------------------------------------------
-    // LOGIN SUBMISSION
-    // Backend request structure is preserved.
-    // -------------------------------------------------
+// =================================================
+// ECG ANIMATION
+// Small animated visual, not an external video.
+// =================================================
 
-    form.addEventListener('submit', async event => {
+// Creates a self-executing function for the ECG animation.
+(function () {
 
-        event.preventDefault();
+    // Selects the ECG canvas element from the webpage.
+    const canvas = $('ecg');
 
-        clear();
+    // Stops execution if the canvas does not exist.
+    if (!canvas) return;
 
-        const payload = {
+    // Gets the 2D drawing context used to draw the ECG waveform.
+    const context = canvas.getContext('2d');
 
-            email: email.value.trim(),
+    // Stops execution if the browser cannot provide a drawing context.
+    if (!context) return;
 
-            password: pass.value,
+    // Checks whether the user prefers reduced motion.
+    const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
 
-            role: $('role').value
 
-        };
+    // Stores the canvas width.
+    let width = 0;
+
+    // Stores the canvas height.
+    let height = 0;
+
+    // Controls the horizontal movement of the ECG waveform.
+    let offset = 40;
+
+    // Stores the previous animation frame timestamp.
+    let previousTime = 0;
+
+    // Stores the current animation frame ID.
+    let animationId = null;
 
 
-        if (!payload.email) {
+    // ECG waveform.
 
-            fail('Please enter your email address.', email);
+    // Calculates a Gaussian curve used to construct the ECG heartbeat shape.
+    function gaussian(value, mean, spread) {
+
+        return Math.exp(
+            -Math.pow((value - mean) / spread, 2)
+        );
+
+    }
+
+
+    // Combines several Gaussian curves to simulate an ECG heartbeat pattern.
+    function heartbeat(position) {
+
+        return (
+
+            // Represents the small P wave.
+            0.14 * gaussian(position, 0.16, 0.035)
+
+            // Represents the downward Q wave.
+            - 0.14 * gaussian(position, 0.30, 0.010)
+
+            // Represents the upward R wave.
+            + gaussian(position, 0.33, 0.011)
+
+            // Represents the downward S wave.
+            - 0.28 * gaussian(position, 0.365, 0.012)
+
+            // Represents the T wave.
+            + 0.26 * gaussian(position, 0.60, 0.060)
+
+        );
+
+    }
+
+
+    // Responsive canvas sizing.
+
+    // Adjusts canvas dimensions according to the available screen size and pixel density.
+    function resizeCanvas() {
+
+        // Limits device pixel ratio to avoid unnecessarily large canvas rendering.
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+
+        // Reads the actual displayed canvas width.
+        width = canvas.clientWidth;
+
+        // Reads the actual displayed canvas height.
+        height = canvas.clientHeight;
+
+        // Sets the internal canvas width using device pixel ratio.
+        canvas.width = Math.round(width * ratio);
+
+        // Sets the internal canvas height using device pixel ratio.
+        canvas.height = Math.round(height * ratio);
+
+        // Adjusts the drawing coordinate system for high-resolution displays.
+        context.setTransform(
+            ratio,
+            0,
+            0,
+            ratio,
+            0,
+            0
+        );
+
+        // Redraws the waveform after resizing.
+        draw();
+
+    }
+
+
+    // Draw waveform.
+
+    // Clears the canvas and draws the ECG waveform.
+    function draw() {
+
+        // Stops drawing if the canvas dimensions are unavailable.
+        if (!width || !height) return;
+
+        // Clears the previous drawing.
+        context.clearRect(
+            0,
+            0,
+            width,
+            height
+        );
+
+
+        // Determines the horizontal width of one heartbeat cycle.
+        const beatWidth = Math.max(
+            220,
+            width * 0.42
+        );
+
+        // Determines the vertical center position of the waveform.
+        const middle = height * 0.62;
+
+        // Controls the vertical height of the heartbeat waveform.
+        const amplitude = height * 0.50;
+
+
+        // Creates a horizontal color gradient for the ECG line.
+        const gradient = context.createLinearGradient(
+            0,
+            0,
+            width,
+            0
+        );
+
+        // Makes the left side of the ECG line transparent.
+        gradient.addColorStop(
+            0,
+            'rgba(20,184,166,0)'
+        );
+
+        // Adds teal color to the middle of the waveform.
+        gradient.addColorStop(
+            0.55,
+            'rgba(20,184,166,0.95)'
+        );
+
+        // Adds a brighter teal color to the right side.
+        gradient.addColorStop(
+            1,
+            '#70eee0'
+        );
+
+
+        // Applies the gradient to the ECG line.
+        context.strokeStyle = gradient;
+
+        // Sets the thickness of the ECG line.
+        context.lineWidth = 2.5;
+
+        // Smooths the corners of the waveform.
+        context.lineJoin = 'round';
+
+        // Starts a new drawing path.
+        context.beginPath();
+
+
+        // Stores the current vertical drawing position.
+        let y = middle;
+
+
+        // Draws the ECG waveform across the entire canvas.
+        for (let x = 0; x <= width; x += 2) {
+
+            // Calculates the position within the repeating heartbeat cycle.
+            const position =
+                (((x + offset) % beatWidth) + beatWidth) % beatWidth
+                / beatWidth;
+
+            // Calculates the vertical position using the heartbeat function.
+            y = middle - heartbeat(position) * amplitude;
+
+            // Moves the drawing cursor to the first waveform point.
+            if (x === 0) {
+
+                context.moveTo(x, y);
+
+            } else {
+
+                // Connects each waveform point to create the ECG line.
+                context.lineTo(x, y);
+
+            }
+
+        }
+
+
+        // Draws the complete ECG waveform.
+        context.stroke();
+
+
+        // Moving endpoint.
+
+        // Sets the color of the small indicator at the end of the waveform.
+        context.fillStyle = '#b7fff4';
+
+        // Starts drawing the endpoint circle.
+        context.beginPath();
+
+        // Creates a small circle at the right edge of the ECG waveform.
+        context.arc(
+            width - 3,
+            y,
+            4,
+            0,
+            Math.PI * 2
+        );
+
+        // Fills the endpoint circle with the selected color.
+        context.fill();
+
+    }
+
+
+    // Animation loop.
+
+    // Continuously updates the waveform position using animation frames.
+    function animate(time) {
+
+        // Stops the animation while the browser tab is hidden.
+        if (document.hidden) {
+
+            animationId = null;
 
             return;
 
         }
 
+        // Calculates the time passed since the previous animation frame.
+        const delta = previousTime
+            ? time - previousTime
+            : 16;
 
-        if (!email.validity.valid) {
+        // Updates the timestamp for the next animation frame.
+        previousTime = time;
 
-            fail('Please enter a valid email address.', email);
+        // Moves the waveform horizontally based on elapsed time.
+        offset += delta * 0.09;
 
-            return;
+        // Redraws the waveform at its new position.
+        draw();
 
-        }
+        // Requests the next browser animation frame.
+        animationId = requestAnimationFrame(animate);
 
-
-        if (!payload.password) {
-
-            fail('Please enter your password.', pass);
-
-            return;
-
-        }
-
-
-        btn.disabled = true;
-
-        btn.querySelector('span').textContent = 'Signing in...';
-
-        let redirecting = false;
+    }
 
 
-        try {
+    // Starts the ECG animation when motion is allowed and no animation is running.
+    function startAnimation() {
 
-            const response = await fetch(
-                location.pathname + location.search,
-                {
-                    method: 'POST',
+        if (reducedMotion || animationId !== null) return;
 
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
+        animationId = requestAnimationFrame(animate);
 
-                    credentials: 'same-origin',
-
-                    body: JSON.stringify(payload)
-                }
-            );
+    }
 
 
-            const data = await response.json().catch(() => ({}));
+    // Stops the current animation and resets its timing information.
+    function stopAnimation() {
 
+        if (animationId !== null) {
 
-            if (
-                response.ok &&
-                data.status === 'success' &&
-                data.redirect
-            ) {
+            // Cancels the scheduled animation frame.
+            cancelAnimationFrame(animationId);
 
-                btn.querySelector('span').textContent = 'Signed in successfully';
-
-                redirecting = true;
-
-                const redirect = String(data.redirect).replace(/^\/+/, '');
-
-                window.location.assign(ROOT + redirect);
-
-                return;
-
-            }
-
-
-            fail(
-                data.message ||
-                'Sign-in failed. Check your email, password and selected role.'
-            );
-
-        } catch (error) {
-
-            fail(
-                'Cannot reach the server. Please check your connection and try again.'
-            );
-
-            console.error('MediLink login error:', error);
-
-        } finally {
-
-            if (!redirecting) {
-
-                btn.disabled = false;
-
-                btn.querySelector('span').textContent =
-                    'Sign in to your account';
-
-            }
+            animationId = null;
 
         }
 
-    });
+        // Resets the previous animation timestamp.
+        previousTime = 0;
 
+    }
 
-    // =================================================
-    // ECG ANIMATION
-    // Small animated visual, not an external video.
-    // =================================================
 
-    (function () {
+    // Recalculates canvas dimensions whenever the browser window is resized.
+    window.addEventListener(
+        'resize',
+        resizeCanvas
+    );
 
-        const canvas = $('ecg');
 
-        if (!canvas) return;
-
-        const context = canvas.getContext('2d');
-
-        if (!context) return;
-
-        const reducedMotion = window.matchMedia(
-            '(prefers-reduced-motion: reduce)'
-        ).matches;
-
-
-        let width = 0;
-
-        let height = 0;
-
-        let offset = 40;
-
-        let previousTime = 0;
-
-        let animationId = null;
-
-
-        // ECG waveform.
-        function gaussian(value, mean, spread) {
-
-            return Math.exp(
-                -Math.pow((value - mean) / spread, 2)
-            );
-
-        }
-
-
-        function heartbeat(position) {
-
-            return (
-
-                0.14 * gaussian(position, 0.16, 0.035)
-
-                - 0.14 * gaussian(position, 0.30, 0.010)
-
-                + gaussian(position, 0.33, 0.011)
-
-                - 0.28 * gaussian(position, 0.365, 0.012)
-
-                + 0.26 * gaussian(position, 0.60, 0.060)
-
-            );
-
-        }
-
-
-        // Responsive canvas sizing.
-        function resizeCanvas() {
-
-            const ratio = Math.min(
-                window.devicePixelRatio || 1,
-                2
-            );
-
-            width = canvas.clientWidth;
-
-            height = canvas.clientHeight;
-
-            canvas.width = Math.round(width * ratio);
-
-            canvas.height = Math.round(height * ratio);
-
-            context.setTransform(
-                ratio,
-                0,
-                0,
-                ratio,
-                0,
-                0
-            );
-
-            draw();
-
-        }
-
-
-        // Draw waveform.
-        function draw() {
-
-            if (!width || !height) return;
-
-            context.clearRect(
-                0,
-                0,
-                width,
-                height
-            );
-
-
-            const beatWidth = Math.max(
-                220,
-                width * 0.42
-            );
-
-            const middle = height * 0.62;
-
-            const amplitude = height * 0.50;
-
-
-            const gradient = context.createLinearGradient(
-                0,
-                0,
-                width,
-                0
-            );
-
-            gradient.addColorStop(
-                0,
-                'rgba(20,184,166,0)'
-            );
-
-            gradient.addColorStop(
-                0.55,
-                'rgba(20,184,166,0.95)'
-            );
-
-            gradient.addColorStop(
-                1,
-                '#70eee0'
-            );
-
-
-            context.strokeStyle = gradient;
-
-            context.lineWidth = 2.5;
-
-            context.lineJoin = 'round';
-
-            context.beginPath();
-
-
-            let y = middle;
-
-
-            for (let x = 0; x <= width; x += 2) {
-
-                const position =
-                    (((x + offset) % beatWidth) + beatWidth) % beatWidth
-                    / beatWidth;
-
-                y = middle - heartbeat(position) * amplitude;
-
-                if (x === 0) {
-
-                    context.moveTo(x, y);
-
-                } else {
-
-                    context.lineTo(x, y);
-
-                }
-
-            }
-
-
-            context.stroke();
-
-
-            // Moving endpoint.
-            context.fillStyle = '#b7fff4';
-
-            context.beginPath();
-
-            context.arc(
-                width - 3,
-                y,
-                4,
-                0,
-                Math.PI * 2
-            );
-
-            context.fill();
-
-        }
-
-
-        // Animation loop.
-        function animate(time) {
+    // Pauses the ECG animation when the browser tab becomes hidden and resumes it when visible.
+    document.addEventListener(
+        'visibilitychange',
+        () => {
 
             if (document.hidden) {
 
-                animationId = null;
+                stopAnimation();
 
-                return;
+            } else {
 
-            }
-
-            const delta = previousTime
-                ? time - previousTime
-                : 16;
-
-            previousTime = time;
-
-            offset += delta * 0.09;
-
-            draw();
-
-            animationId = requestAnimationFrame(animate);
-
-        }
-
-
-        function startAnimation() {
-
-            if (reducedMotion || animationId !== null) return;
-
-            animationId = requestAnimationFrame(animate);
-
-        }
-
-
-        function stopAnimation() {
-
-            if (animationId !== null) {
-
-                cancelAnimationFrame(animationId);
-
-                animationId = null;
+                startAnimation();
 
             }
 
-            previousTime = 0;
-
         }
+    );
 
 
-        window.addEventListener(
-            'resize',
-            resizeCanvas
-        );
+    // Initializes the canvas dimensions and draws the first ECG waveform.
+    resizeCanvas();
 
+    // Starts continuous animation unless the user prefers reduced motion.
+    if (!reducedMotion) {
 
-        document.addEventListener(
-            'visibilitychange',
-            () => {
+        startAnimation();
 
-                if (document.hidden) {
+    }
 
-                    stopAnimation();
-
-                } else {
-
-                    startAnimation();
-
-                }
-
-            }
-        );
-
-
-        resizeCanvas();
-
-        if (!reducedMotion) {
-
-            startAnimation();
-
-        }
-
-    })();
+})();
 
 </script>
 
