@@ -1,44 +1,126 @@
-
 <?php
-// Session + small helper functions used by every API file and page.
+// This file contains the session management and authentication helper functions
+// shared by MediLink's API files and dashboard pages.
+//
+// Instead of writing session-starting and authentication-related code
+// separately in every PHP file, the project centralizes these common tasks here.
+//
 // File location: <project>/includes/auth.php
 
 // Loads the database configuration file.
-// __DIR__ represents the directory where this auth.php file is located.
-// require_once prevents the same database file from being included multiple times.
+//
+// __DIR__ is a PHP magic constant that returns the absolute directory path
+// of the folder containing the current file (auth.php).
+//
+// '/../config/database.php' moves one directory level up from the includes
+// folder and then enters the config folder to locate database.php.
+//
+// require_once includes that file only once during the execution of the script.
+// This prevents duplicate inclusion and makes the database configuration
+// and its functions available to this authentication file.
 require_once __DIR__ . '/../config/database.php';
 
 // ---- Settings -------------------------------------------------------
 
-// Defines the login page path relative to the project root.
+// Defines a constant named LOGIN_PAGE.
+// It stores the relative path of the login page from the project root.
+//
+// Other authentication functions can use this constant whenever they need
+// to redirect an unauthenticated user to the login page.
+//
+// Using a constant means the login path can be maintained in one place
+// instead of being repeatedly written in different PHP files.
 const LOGIN_PAGE   = 'api/auth/login.php';
 
-// Defines the maximum allowed idle time in seconds.
+// Defines a constant named IDLE_SECONDS.
+// It determines how long a logged-in user can remain inactive
+// before the application treats their session as expired.
+//
+// The value is measured in seconds:
 // 1800 seconds = 30 minutes.
-// If set to 0, the idle timeout feature is disabled.
+//
+// If a user does not perform any activity within this time,
+// the application can remove their logged-in user information.
+//
+// Setting this value to 0 disables the idle-timeout feature.
+// This setting is used later in the session-management logic.
 const IDLE_SECONDS = 1800;
 
 // ---- Session --------------------------------------------------------
 
-// Checks whether a PHP session has already been started.
-// This prevents PHP from starting the same session more than once.
+// Checks the current status of the PHP session.
+//
+// session_status() returns the current session state.
+// PHP_SESSION_NONE means that no session has been started yet.
+//
+// The condition ensures that the application does not attempt
+// to start a session that is already active.
+//
+// This is important because auth.php is included by multiple pages
+// and API files, so session handling must be performed safely.
 if (session_status() === PHP_SESSION_NONE) {
 
-    // Enables strict session mode.
-    // PHP accepts only valid session IDs created by the server.
+    // Enables PHP strict session mode.
+    //
+    // The value '1' tells PHP to reject uninitialized session IDs
+    // that were not previously created by the server.
+    //
+    // This helps protect against session fixation attacks,
+    // where an attacker attempts to make a user use a session ID
+    // already known to the attacker.
     ini_set('session.use_strict_mode', '1');
 
-    // Configures the session cookie security and behavior.
+    // Configures the security settings and behavior of the session cookie.
+    //
+    // A session cookie is stored by the browser and contains the session ID.
+    // PHP uses this ID to identify the user's session on future requests.
+    //
+    // The following options control how the browser handles that cookie:
     session_set_cookie_params([
-        'lifetime' => 0,                         // Cookie expires when the browser session ends.
-        'path'     => '/',                       // Cookie is available throughout the project.
-        'secure'   => !empty($_SERVER['HTTPS']), // Sends the cookie over HTTPS when HTTPS is active.
-        'httponly' => true,                      // Prevents JavaScript from reading the session cookie.
-        'samesite' => 'Lax',                     // Provides protection against many cross-site request scenarios.
+        // lifetime = 0:
+        // Makes the cookie a session cookie.
+        // It normally expires when the browser session ends.
+        'lifetime' => 0,
+
+        // path = '/':
+        // Makes the session cookie available across the entire website.
+        // This allows pages in different project folders, such as
+        // dashboards and API authentication pages, to use the same session.
+        'path'     => '/',
+
+        // secure:
+        // Checks whether the HTTPS server variable is non-empty.
+        // If HTTPS is active, this option becomes true and the browser
+        // sends the session cookie only through secure HTTPS connections.
+        // If HTTPS is not active, this option becomes false.
+        'secure'   => !empty($_SERVER['HTTPS']),
+
+        // httponly = true:
+        // Prevents JavaScript running in the browser from directly accessing
+        // the session cookie through document.cookie.
+        // This helps reduce the risk of session-cookie theft through
+        // certain cross-site scripting (XSS) attacks.
+        'httponly' => true,
+
+        // samesite = 'Lax':
+        // Controls when the browser sends the session cookie
+        // with requests originating from another website.
+        // The Lax setting helps protect against many cross-site request
+        // forgery (CSRF) scenarios while allowing some normal navigation.
+        'samesite' => 'Lax',
     ]);
 
-    // Starts the PHP session.
-    // PHP can now access and store information in the $_SESSION array.
+    // Starts the PHP session using the configured session-cookie settings.
+    //
+    // After this function executes, PHP can access the current user's
+    // session information through the superglobal $_SESSION array.
+    //
+    // For example, other parts of MediLink can store or retrieve
+    // authenticated user information using $_SESSION['user'].
+    //
+    // The session allows the application to recognize a user
+    // across multiple page requests without requiring them to log in
+    // again every time they open another dashboard page.
     session_start();
 }
 
