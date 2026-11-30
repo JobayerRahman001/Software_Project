@@ -4,114 +4,134 @@
  * Theme: modern healthcare SaaS, medical blue + teal.
  */
 
+/* ==========================================================
+   1. LIGHT THEME: GLOBAL DESIGN VARIABLES
+   These variables store the colors, sizes, and shadows used
+   throughout the application. Other CSS rules reuse them.
+   ========================================================== */
 :root {
-  color-scheme: light;
-  --primary: #1769aa;
-  --primary-hover: #12578f;
-  --primary-soft: #eaf4fb;
-  --teal: #0f9d91;
-  --teal-soft: #e7f7f4;
-  --bg: #f4f7fb;
-  --card: #ffffff;
-  --card-muted: #f8fafc;
-  --text: #172b4d;
-  --muted: #68788f;
-  --border: #e3eaf2;
-  --green: #15966b;
-  --amber: #c98517;
-  --red: #d84b55;
-  --blue: #3978c5;
-  --purple: #7764c8;
-  --sidebar-width: 248px;
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow: 0 3px 12px rgba(24, 55, 92, 0.055);
-  --shadow-md: 0 12px 30px rgba(24, 55, 92, 0.10);
-  --focus: 0 0 0 3px rgba(23, 105, 170, 0.17);
-  --badge-green-bg: #e5f6ef;
-  --badge-green-text: #08764f;
-  --badge-amber-bg: #fff4df;
-  --badge-amber-text: #93600c;
-  --badge-red-bg: #ffebed;
-  --badge-red-text: #ad2935;
-  --badge-blue-bg: #e8f1fd;
-  --badge-blue-text: #245b9d;
+  color-scheme: light; /* Tells the browser that the default theme is light. */
+  --primary: #1769aa; /* Main blue color used for buttons, links, and highlights. */
+  --primary-hover: #12578f; /* Darker blue shown when the user hovers over primary elements. */
+  --primary-soft: #eaf4fb; /* Light blue background for selected or highlighted elements. */
+  --teal: #0f9d91; /* Secondary teal color used for healthcare-related accents. */
+  --teal-soft: #e7f7f4; /* Light teal background. */
+  --bg: #f4f7fb; /* Main page background color. */
+  --card: #ffffff; /* Background color for cards, panels, and containers. */
+  --card-muted: #f8fafc; /* Slightly muted background for table headers and other elements. */
+  --text: #172b4d; /* Main text color. */
+  --muted: #68788f; /* Secondary text color for descriptions and labels. */
+  --border: #e3eaf2; /* Default border color. */
+  --green: #15966b; /* Success-related color. */
+  --amber: #c98517; /* Warning-related color. */
+  --red: #d84b55; /* Error or danger-related color. */
+  --blue: #3978c5; /* Additional blue color for statistics and indicators. */
+  --purple: #7764c8; /* Purple accent color. */
+  --sidebar-width: 248px; /* Standard width of the dashboard sidebar. */
+  --radius: 14px; /* Standard rounded corner size. */
+  --radius-sm: 9px; /* Smaller rounded corner size. */
+  --shadow: 0 3px 12px rgba(24, 55, 92, 0.055); /* Light shadow for cards and panels. */
+  --shadow-md: 0 12px 30px rgba(24, 55, 92, 0.10); /* Stronger shadow for elevated elements. */
+  --focus: 0 0 0 3px rgba(23, 105, 170, 0.17); /* Focus ring shown when an element is selected. */
+  --badge-green-bg: #e5f6ef; /* Background color for green status badges. */
+  --badge-green-text: #08764f; /* Text color for green status badges. */
+  --badge-amber-bg: #fff4df; /* Background color for warning badges. */
+  --badge-amber-text: #93600c; /* Text color for warning badges. */
+  --badge-red-bg: #ffebed; /* Background color for error badges. */
+  --badge-red-text: #ad2935; /* Text color for error badges. */
+  --badge-blue-bg: #e8f1fd; /* Background color for information badges. */
+  --badge-blue-text: #245b9d; /* Text color for information badges. */
 }
 
+/* ==========================================================
+   2. DARK THEME
+   When an element has data-theme="dark", these variables
+   replace the light-theme values above.
+   The rest of the CSS can keep using the same variable names.
+   ========================================================== */
 [data-theme="dark"] {
-  color-scheme: dark;
-  --primary: #68b5ed;
-  --primary-hover: #8bc9f4;
-  --primary-soft: #1d354b;
-  --teal: #48c8b8;
-  --teal-soft: #183d3a;
-  --bg: #0d1725;
-  --card: #152337;
-  --card-muted: #1a2b40;
-  --text: #e7eef8;
-  --muted: #9aabc0;
-  --border: #2a3c52;
-  --green: #4ac59a;
-  --amber: #f0bd61;
-  --red: #f07882;
-  --blue: #78aef0;
-  --purple: #aa9bf0;
-  --shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
-  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.25);
-  --focus: 0 0 0 3px rgba(104, 181, 237, 0.2);
-  --badge-green-bg: #193c35;
-  --badge-green-text: #80dfbd;
-  --badge-amber-bg: #44351f;
-  --badge-amber-text: #f4ca7f;
-  --badge-red-bg: #47262e;
-  --badge-red-text: #ff9ca5;
-  --badge-blue-bg: #203954;
-  --badge-blue-text: #9bc7fa;
+  color-scheme: dark; /* Tells the browser to use dark native controls where supported. */
+  --primary: #68b5ed; /* Brighter blue for visibility on dark backgrounds. */
+  --primary-hover: #8bc9f4; /* Hover color for dark mode. */
+  --primary-soft: #1d354b; /* Dark blue highlight background. */
+  --teal: #48c8b8; /* Brighter teal for dark mode. */
+  --teal-soft: #183d3a; /* Dark teal background. */
+  --bg: #0d1725; /* Main dark page background. */
+  --card: #152337; /* Dark card and panel background. */
+  --card-muted: #1a2b40; /* Muted dark background. */
+  --text: #e7eef8; /* Light text for readability. */
+  --muted: #9aabc0; /* Secondary text in dark mode. */
+  --border: #2a3c52; /* Dark-mode border color. */
+  --green: #4ac59a; /* Success color in dark mode. */
+  --amber: #f0bd61; /* Warning color in dark mode. */
+  --red: #f07882; /* Error color in dark mode. */
+  --blue: #78aef0; /* Blue accent in dark mode. */
+  --purple: #aa9bf0; /* Purple accent in dark mode. */
+  --shadow: 0 3px 12px rgba(0, 0, 0, 0.16); /* Shadow suitable for dark backgrounds. */
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.25); /* Strong dark-mode shadow. */
+  --focus: 0 0 0 3px rgba(104, 181, 237, 0.2); /* Visible focus indicator for dark mode. */
+  --badge-green-bg: #193c35; /* Dark green badge background. */
+  --badge-green-text: #80dfbd; /* Light green badge text. */
+  --badge-amber-bg: #44351f; /* Dark amber badge background. */
+  --badge-amber-text: #f4ca7f; /* Light amber badge text. */
+  --badge-red-bg: #47262e; /* Dark red badge background. */
+  --badge-red-text: #ff9ca5; /* Light red badge text. */
+  --badge-blue-bg: #203954; /* Dark blue badge background. */
+  --badge-blue-text: #9bc7fa; /* Light blue badge text. */
 }
 
+/* Applies border-box sizing to all elements and their pseudo-elements.
+   Width and height calculations include padding and borders. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Basic settings for the entire HTML document. */
 html {
-  min-height: 100%;
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
+  min-height: 100%; /* Ensures the document can fill the available height. */
+  scroll-behavior: smooth; /* Makes anchor navigation scroll smoothly. */
+  -webkit-text-size-adjust: 100%; /* Prevents automatic text resizing on some mobile browsers. */
 }
 
+/* Main page-wide styles. */
 body {
-  min-height: 100vh;
-  margin: 0;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text);
-  background: var(--bg);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  min-height: 100vh; /* Makes the body at least as tall as the browser window. */
+  margin: 0; /* Removes the browser's default outer margin. */
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; /* Sets the preferred font and fallback fonts. */
+  font-size: 15px; /* Sets the default text size. */
+  line-height: 1.55; /* Controls vertical spacing between lines of text. */
+  color: var(--text); /* Uses the active theme's main text color. */
+  background: var(--bg); /* Uses the active theme's page background. */
+  transition: background-color 0.2s ease, color 0.2s ease; /* Smoothly changes background and text colors when switching themes. */
 }
 
+/* Prevents images, SVG graphics, and canvas elements from overflowing their containers. */
 img,
 svg,
 canvas {
   max-width: 100%;
 }
 
+/* Keeps images proportional when their width changes. */
 img {
   height: auto;
 }
 
+/* Default appearance of hyperlinks. */
 a {
-  color: var(--primary);
-  text-decoration: none;
-  transition: color 0.18s ease;
+  color: var(--primary); /* Uses the primary theme color for links. */
+  text-decoration: none; /* Removes the default underline. */
+  transition: color 0.18s ease; /* Smoothly changes the link color on hover. */
 }
 
+/* Changes the link color when the mouse pointer is over it. */
 a:hover {
   color: var(--primary-hover);
 }
 
+/* Makes form controls inherit the application's font. */
 button,
 input,
 select,
@@ -119,431 +139,513 @@ textarea {
   font: inherit;
 }
 
+/* Makes buttons use the same main text color as the surrounding interface. */
 button {
   color: inherit;
 }
 
+/* Shows a visible outline when users navigate to controls using a keyboard. */
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
+/* Changes the appearance of text selected by the user. */
 ::selection {
   color: #ffffff;
   background: var(--primary);
 }
 
 /* ---------- Main application layout ---------- */
+
+/* ==========================================================
+   3. SIDEBAR
+   Creates the fixed navigation panel on the left side
+   of dashboard pages.
+   ========================================================== */
 .sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  width: var(--sidebar-width);
-  padding: 1.35rem 0.9rem 1rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-  background: var(--card);
-  border-right: 1px solid var(--border);
-  box-shadow: 4px 0 18px rgba(24, 55, 92, 0.025);
-  transition: transform 0.24s ease, background-color 0.2s ease;
-  scrollbar-width: thin;
+  position: fixed; /* Keeps the sidebar in place while the page scrolls. */
+  inset: 0 auto 0 0; /* Positions it at the top, bottom, and left edges. */
+  z-index: 30; /* Places the sidebar above normal page content. */
+  display: flex; /* Uses Flexbox to arrange sidebar elements. */
+  flex-direction: column; /* Places sidebar items vertically. */
+  gap: 0.3rem; /* Adds spacing between sidebar items. */
+  width: var(--sidebar-width); /* Uses the sidebar width variable. */
+  padding: 1.35rem 0.9rem 1rem; /* Adds internal spacing around the sidebar content. */
+  overflow-x: hidden; /* Prevents horizontal scrolling inside the sidebar. */
+  overflow-y: auto; /* Allows vertical scrolling if the sidebar content is too tall. */
+  background: var(--card); /* Uses the active theme's card background. */
+  border-right: 1px solid var(--border); /* Adds a separator on the sidebar's right edge. */
+  box-shadow: 4px 0 18px rgba(24, 55, 92, 0.025); /* Adds a subtle shadow beside the sidebar. */
+  transition: transform 0.24s ease, background-color 0.2s ease; /* Smoothly animates sidebar movement and theme changes. */
+  scrollbar-width: thin; /* Uses a thinner scrollbar in supported browsers. */
 }
 
+/* Sidebar brand/logo area. */
 .brand {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  margin: 0 0 1.15rem;
-  padding: 0 0.8rem 1rem;
-  color: var(--primary);
-  font-size: 1.42rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  border-bottom: 1px solid var(--border);
+  display: flex; /* Places the logo and brand text in a row. */
+  align-items: center; /* Vertically centers the logo and text. */
+  min-height: 48px; /* Sets the minimum height of the brand area. */
+  margin: 0 0 1.15rem; /* Adds space below the brand area. */
+  padding: 0 0.8rem 1rem; /* Adds internal spacing. */
+  color: var(--primary); /* Uses the primary theme color. */
+  font-size: 1.42rem; /* Sets the brand text size. */
+  font-weight: 800; /* Makes the brand text bold. */
+  letter-spacing: -0.045em; /* Slightly reduces spacing between letters. */
+  border-bottom: 1px solid var(--border); /* Separates the brand from navigation links. */
 }
 
+/* Makes links inside the brand inherit its color. */
 .brand a {
   color: inherit;
 }
 
+/* Individual navigation links inside the sidebar. */
 .sidebar a {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  min-height: 43px;
-  padding: 0.65rem 0.8rem;
-  color: var(--muted);
-  font-size: 0.91rem;
-  font-weight: 550;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  display: flex; /* Aligns the icon and link text horizontally. */
+  align-items: center; /* Vertically centers the icon and text. */
+  gap: 0.8rem; /* Adds space between the icon and label. */
+  min-height: 43px; /* Gives each navigation item a minimum clickable height. */
+  padding: 0.65rem 0.8rem; /* Adds internal spacing around each link. */
+  color: var(--muted); /* Uses the secondary text color. */
+  font-size: 0.91rem; /* Sets navigation text size. */
+  font-weight: 550; /* Gives navigation text medium emphasis. */
+  border: 1px solid transparent; /* Reserves space for a border without showing one initially. */
+  border-radius: 10px; /* Rounds the corners of navigation items. */
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease; /* Smoothly animates hover effects. */
 }
 
+/* Hover appearance for sidebar navigation links. */
 .sidebar a:hover {
-  color: var(--primary);
-  background: var(--primary-soft);
-  border-color: transparent;
-  transform: translateX(2px);
+  color: var(--primary); /* Highlights the link text in blue. */
+  background: var(--primary-soft); /* Adds a light blue background. */
+  border-color: transparent; /* Keeps the border invisible. */
+  transform: translateX(2px); /* Moves the link slightly to the right. */
 }
 
+/* Appearance of the currently selected dashboard navigation link. */
 .sidebar a.active,
 .sidebar a[aria-current="page"] {
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--primary), #2588b7);
-  border-color: transparent;
-  box-shadow: 0 5px 12px rgba(23, 105, 170, 0.18);
+  color: #ffffff; /* Makes the active link text white. */
+  background: linear-gradient(135deg, var(--primary), #2588b7); /* Creates a blue gradient background. */
+  border-color: transparent; /* Removes the visible border. */
+  box-shadow: 0 5px 12px rgba(23, 105, 170, 0.18); /* Adds emphasis with a shadow. */
 }
 
+/* Keeps the active link readable when the user hovers over it. */
 .sidebar a.active:hover,
 .sidebar a[aria-current="page"]:hover {
   color: #ffffff;
-  filter: brightness(1.04);
+  filter: brightness(1.04); /* Slightly brightens the active link. */
 }
 
+/* Sets the size and alignment of sidebar icons. */
 .sidebar a i,
 .sidebar a svg {
-  flex: 0 0 1.15rem;
-  width: 1.15rem;
-  text-align: center;
-  font-size: 1rem;
+  flex: 0 0 1.15rem; /* Gives the icon a fixed flex width. */
+  width: 1.15rem; /* Sets icon width. */
+  text-align: center; /* Centers the icon in its allocated space. */
+  font-size: 1rem; /* Sets icon size. */
 }
 
+/* Flexible empty space that pushes later sidebar items toward the bottom. */
 .sidebar .spacer {
-  flex: 1 1 auto;
-  min-height: 1rem;
+  flex: 1 1 auto; /* Allows the spacer to expand and occupy available space. */
+  min-height: 1rem; /* Keeps a minimum amount of spacing. */
 }
 
+/* ==========================================================
+   4. MAIN DASHBOARD AREA
+   Positions the dashboard content beside the sidebar.
+   ========================================================== */
 .main {
-  min-width: 0;
-  min-height: 100vh;
-  margin-left: var(--sidebar-width);
-  transition: margin-left 0.2s ease;
+  min-width: 0; /* Allows the main content to shrink without overflowing its flex/grid parent. */
+  min-height: 100vh; /* Makes the main area fill at least the viewport height. */
+  margin-left: var(--sidebar-width); /* Leaves room for the fixed sidebar. */
+  transition: margin-left 0.2s ease; /* Smoothly changes the layout when the sidebar layout changes. */
 }
 
+/* Top navigation bar shown above dashboard content. */
 .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 70px;
-  padding: 0.85rem 2rem;
-  background: color-mix(in srgb, var(--card) 94%, transparent);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  position: sticky; /* Keeps the topbar visible while scrolling. */
+  top: 0; /* Sticks it to the top of the browser window. */
+  z-index: 20; /* Keeps it above the main page content. */
+  display: flex; /* Arranges the heading and user controls horizontally. */
+  align-items: center; /* Vertically centers topbar content. */
+  justify-content: space-between; /* Places content at opposite ends. */
+  gap: 1rem; /* Adds space between topbar sections. */
+  min-height: 70px; /* Sets minimum topbar height. */
+  padding: 0.85rem 2rem; /* Adds internal spacing. */
+  background: color-mix(in srgb, var(--card) 94%, transparent); /* Creates a slightly transparent card-colored background. */
+  border-bottom: 1px solid var(--border); /* Adds a line below the topbar. */
+  backdrop-filter: blur(14px); /* Blurs content behind the topbar. */
+  -webkit-backdrop-filter: blur(14px); /* Enables the blur effect in WebKit-based browsers. */
 }
 
+/* Main heading inside the topbar. */
 .topbar h1 {
-  margin: 0;
-  color: var(--text);
-  font-size: 1.22rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  margin: 0; /* Removes default heading margin. */
+  color: var(--text); /* Uses the active theme's main text color. */
+  font-size: 1.22rem; /* Sets heading size. */
+  font-weight: 700; /* Makes the heading bold. */
+  letter-spacing: -0.025em; /* Slightly tightens letter spacing. */
 }
 
+/* Right-hand topbar area, usually containing theme and user controls. */
 .topbar .right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  min-width: 0;
+  display: flex; /* Arranges controls horizontally. */
+  align-items: center; /* Vertically centers the controls. */
+  justify-content: flex-end; /* Aligns controls to the right. */
+  gap: 0.75rem; /* Adds space between controls. */
+  min-width: 0; /* Allows the section to shrink when space is limited. */
 }
 
+/* Mobile menu button: hidden on wider screens by default. */
 .menu-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  color: var(--text);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: pointer;
+  display: none; /* Hides the menu button on desktop layouts. */
+  align-items: center; /* Vertically centers the icon. */
+  justify-content: center; /* Horizontally centers the icon. */
+  width: 40px; /* Sets button width. */
+  height: 40px; /* Sets button height. */
+  padding: 0; /* Removes internal padding. */
+  color: var(--text); /* Uses the theme text color. */
+  background: var(--card); /* Uses the card background. */
+  border: 1px solid var(--border); /* Adds a border. */
+  border-radius: 10px; /* Rounds the button corners. */
+  cursor: pointer; /* Shows a pointer cursor when hovering. */
 }
 
+/* Hover effect for the mobile menu button. */
 .menu-btn:hover {
   color: var(--primary);
   border-color: var(--primary);
 }
 
+/* User information area displayed in the topbar. */
 .user-chip {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-  color: var(--text);
-  font-size: 0.87rem;
-  font-weight: 600;
+  display: flex; /* Places avatar and user information side by side. */
+  align-items: center; /* Vertically centers avatar and text. */
+  gap: 0.65rem; /* Adds spacing between avatar and user information. */
+  min-width: 0; /* Allows the content to shrink. */
+  color: var(--text); /* Uses the main text color. */
+  font-size: 0.87rem; /* Sets user information text size. */
+  font-weight: 600; /* Makes the user name moderately bold. */
 }
 
+/* Circular user avatar. */
 .avatar {
-  display: grid;
-  flex: 0 0 37px;
-  place-items: center;
-  width: 37px;
-  height: 37px;
-  color: #ffffff;
-  font-size: 0.9rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--primary), var(--teal));
-  border: 2px solid var(--card);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--border);
+  display: grid; /* Uses CSS Grid to center the avatar content. */
+  flex: 0 0 37px; /* Prevents the avatar from shrinking and sets its flex size. */
+  place-items: center; /* Centers the avatar text horizontally and vertically. */
+  width: 37px; /* Sets avatar width. */
+  height: 37px; /* Sets avatar height. */
+  color: #ffffff; /* Makes the avatar text white. */
+  font-size: 0.9rem; /* Sets the initial-letter size. */
+  font-weight: 700; /* Makes the initial letter bold. */
+  background: linear-gradient(135deg, var(--primary), var(--teal)); /* Creates a blue-to-teal gradient. */
+  border: 2px solid var(--card); /* Adds a border matching the card background. */
+  border-radius: 50%; /* Makes the avatar circular. */
+  box-shadow: 0 0 0 1px var(--border); /* Adds a subtle outer border effect. */
 }
 
+/* Secondary user information, such as the user's role. */
 .user-chip small {
-  display: block;
-  margin-top: 1px;
-  color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 450;
+  display: block; /* Places the role on a separate line. */
+  margin-top: 1px; /* Adds a tiny gap above the role. */
+  color: var(--muted); /* Uses the secondary text color. */
+  font-size: 0.74rem; /* Makes the role text smaller. */
+  font-weight: 450; /* Uses a lighter font weight. */
 }
 
+/* Main content container inside the dashboard. */
 .content {
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 1.75rem 2rem 3rem;
+  width: 100%; /* Uses the full available width. */
+  max-width: 1600px; /* Prevents content from becoming excessively wide. */
+  margin: 0 auto; /* Centers the content horizontally. */
+  padding: 1.75rem 2rem 3rem; /* Adds spacing around dashboard content. */
 }
 
+/* Reusable secondary heading or description text. */
 .subtitle {
-  margin: 0 0 1.4rem;
-  color: var(--muted);
-  font-size: 0.93rem;
+  margin: 0 0 1.4rem; /* Removes top margin and adds space below. */
+  color: var(--muted); /* Uses muted text color. */
+  font-size: 0.93rem; /* Sets subtitle text size. */
 }
 
 /* Optional shared page-heading helpers */
+
+/* Flexible layout for page titles and their action buttons. */
 .page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.35rem;
+  display: flex; /* Places heading and actions in a row. */
+  align-items: flex-start; /* Aligns items to the top. */
+  justify-content: space-between; /* Separates heading and actions. */
+  gap: 1rem; /* Adds spacing between the sections. */
+  margin-bottom: 1.35rem; /* Adds space below the page header. */
 }
 
+/* Shared heading styles for page-header h1 and h2 elements. */
 .page-header h1,
 .page-header h2 {
-  margin: 0 0 0.3rem;
-  color: var(--text);
-  font-size: clamp(1.35rem, 2vw, 1.8rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  margin: 0 0 0.3rem; /* Removes top margin and adds a small bottom gap. */
+  color: var(--text); /* Uses the main text color. */
+  font-size: clamp(1.35rem, 2vw, 1.8rem); /* Makes heading size responsive within minimum and maximum limits. */
+  font-weight: 750; /* Makes the heading bold. */
+  letter-spacing: -0.04em; /* Slightly reduces letter spacing. */
 }
 
+/* Paragraph text inside a page header. */
 .page-header p {
-  margin: 0;
-  color: var(--muted);
+  margin: 0; /* Removes default paragraph margins. */
+  color: var(--muted); /* Uses muted text color. */
 }
 
 /* ---------- Cards, statistics and grids ---------- */
+
+/* ==========================================================
+   5. CARDS AND CONTENT GRIDS
+   Reusable containers for dashboard information.
+   ========================================================== */
+
+/* General-purpose dashboard card. */
 .card {
-  min-width: 0;
-  margin-bottom: 1.25rem;
-  padding: 1.35rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  min-width: 0; /* Allows the card to shrink inside a grid. */
+  margin-bottom: 1.25rem; /* Adds space below the card. */
+  padding: 1.35rem; /* Adds internal spacing. */
+  background: var(--card); /* Uses the active theme's card background. */
+  border: 1px solid var(--border); /* Adds a subtle border. */
+  border-radius: var(--radius); /* Uses the standard rounded corner size. */
+  box-shadow: var(--shadow); /* Adds a light shadow. */
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; /* Allows smooth visual changes. */
 }
 
+/* Heading inside a card. */
 .card h3 {
-  margin: 0 0 0.85rem;
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  margin: 0 0 0.85rem; /* Adds spacing below the heading. */
+  color: var(--text); /* Uses main text color. */
+  font-size: 1rem; /* Sets heading size. */
+  font-weight: 700; /* Makes heading bold. */
+  letter-spacing: -0.015em; /* Slightly tightens letter spacing. */
 }
 
+/* Removes bottom margin from the last direct child of a card. */
 .card > :last-child {
   margin-bottom: 0;
 }
 
+/* General responsive grid for cards and other content. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
-  gap: 1.2rem;
-  align-items: start;
+  display: grid; /* Enables CSS Grid layout. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); /* Automatically creates columns that are at least 285px when space allows. */
+  gap: 1.2rem; /* Adds spacing between grid items. */
+  align-items: start; /* Aligns items at the top of each grid row. */
 }
 
+/* Grid used for dashboard statistics. */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
-  gap: 1rem;
-  margin-bottom: 1.3rem;
+  display: grid; /* Arranges statistic cards in a grid. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); /* Automatically adjusts the number of statistic columns. */
+  gap: 1rem; /* Adds spacing between statistic cards. */
+  margin-bottom: 1.3rem; /* Adds space below the statistics section. */
 }
 
+/* Individual statistic card. */
 .stat {
-  position: relative;
-  min-width: 0;
-  padding: 1.15rem 1.2rem;
-  overflow: hidden;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  position: relative; /* Establishes a positioning context for possible inner elements. */
+  min-width: 0; /* Allows the statistic card to shrink. */
+  padding: 1.15rem 1.2rem; /* Adds internal spacing. */
+  overflow: hidden; /* Prevents inner content from extending beyond rounded edges. */
+  background: var(--card); /* Uses the card background. */
+  border: 1px solid var(--border); /* Adds a border. */
+  border-left: 4px solid var(--primary); /* Uses a colored left border as a visual indicator. */
+  border-radius: var(--radius); /* Rounds card corners. */
+  box-shadow: var(--shadow); /* Adds a subtle shadow. */
+  transition: transform 0.18s ease, box-shadow 0.18s ease; /* Smoothly animates hover movement and shadow. */
 }
 
+/* Hover effect for statistic cards. */
 .stat:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-2px); /* Moves the card slightly upward. */
+  box-shadow: var(--shadow-md); /* Makes the shadow stronger. */
 }
 
+/* Main numerical value inside a statistic card. */
 .stat b {
-  display: block;
-  margin: 0.2rem 0 0.12rem;
-  color: var(--text);
-  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
+  display: block; /* Places the number on its own line. */
+  margin: 0.2rem 0 0.12rem; /* Adds small vertical spacing. */
+  color: var(--text); /* Uses main text color. */
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem); /* Adjusts number size according to screen width. */
+  font-weight: 750; /* Makes the number bold. */
+  line-height: 1.2; /* Controls spacing around the number. */
+  letter-spacing: -0.04em; /* Slightly tightens number spacing. */
+  overflow-wrap: anywhere; /* Allows long numbers to wrap instead of overflowing. */
 }
 
+/* Label describing the statistic. */
 .stat span {
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 500;
+  color: var(--muted); /* Uses secondary text color. */
+  font-size: 0.82rem; /* Makes the label smaller than the number. */
+  font-weight: 500; /* Uses medium font weight. */
 }
 
+/* Different left-border colors identify statistic categories. */
 .stat.green { border-left-color: var(--green); }
 .stat.blue { border-left-color: var(--blue); }
 .stat.amber { border-left-color: var(--amber); }
 .stat.red { border-left-color: var(--red); }
 
+/* Container that controls the available height for a chart. */
 .chart-box {
-  position: relative;
-  width: 100%;
-  height: 280px;
-  min-height: 220px;
+  position: relative; /* Provides a positioning context for chart elements. */
+  width: 100%; /* Uses the full available width. */
+  height: 280px; /* Sets the default chart height. */
+  min-height: 220px; /* Prevents charts from becoming too short. */
 }
 
 /* ---------- Tables ---------- */
+
+/* ==========================================================
+   6. TABLE DESIGN
+   Styles data tables used in patient, doctor, billing,
+   appointment, and other management pages.
+   ========================================================== */
+
+/* Container around a table, allowing horizontal scrolling when needed. */
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 1rem;
+  display: flex; /* Arranges toolbar elements using Flexbox. */
+  flex-wrap: wrap; /* Allows controls to move to another line. */
+  align-items: center; /* Vertically aligns toolbar controls. */
+  gap: 0.65rem; /* Adds space between controls. */
+  margin-bottom: 1rem; /* Adds space below the toolbar. */
 }
 
+/* Heading inside a toolbar. */
 .toolbar h3 {
-  margin: 0 auto 0 0;
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 700;
+  margin: 0 auto 0 0; /* Pushes other toolbar items toward the right. */
+  color: var(--text); /* Uses main text color. */
+  font-size: 1rem; /* Sets heading size. */
+  font-weight: 700; /* Makes heading bold. */
 }
 
+/* Makes wide tables scroll horizontally instead of breaking the page layout. */
 .table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
+  width: 100%; /* Uses the full available width. */
+  overflow-x: auto; /* Enables horizontal scrolling when the table is too wide. */
+  border: 1px solid var(--border); /* Adds a border around the table container. */
+  border-radius: 11px; /* Rounds the container corners. */
+  scrollbar-width: thin; /* Uses a thinner scrollbar where supported. */
+  -webkit-overflow-scrolling: touch; /* Improves scrolling behavior on touch devices. */
 }
 
+/* General table layout. */
 table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  color: var(--text);
-  font-size: 0.88rem;
+  width: 100%; /* Makes the table fill its container. */
+  border-collapse: separate; /* Keeps cell borders separate. */
+  border-spacing: 0; /* Removes gaps between table cells. */
+  color: var(--text); /* Uses the main text color. */
+  font-size: 0.88rem; /* Sets table text size. */
 }
 
+/* Table header cells. */
 th {
-  color: var(--muted);
-  background: var(--card-muted);
-  font-size: 0.73rem;
-  font-weight: 700;
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.055em;
+  color: var(--muted); /* Uses muted text color for column headings. */
+  background: var(--card-muted); /* Adds a slightly different background to headers. */
+  font-size: 0.73rem; /* Makes header text smaller. */
+  font-weight: 700; /* Makes column headings bold. */
+  text-align: left; /* Aligns header text to the left. */
+  text-transform: uppercase; /* Displays header text in uppercase. */
+  letter-spacing: 0.055em; /* Adds spacing between header letters. */
 }
 
+/* Shared spacing and border settings for header and data cells. */
 th,
 td {
-  padding: 0.82rem 0.9rem;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+  padding: 0.82rem 0.9rem; /* Adds space inside table cells. */
+  border-bottom: 1px solid var(--border); /* Separates rows using a bottom border. */
+  white-space: nowrap; /* Prevents cell content from wrapping onto multiple lines. */
 }
 
+/* Removes the bottom border from the final row. */
 tbody tr:last-child td {
   border-bottom: 0;
 }
 
+/* Allows table row background changes to appear smoothly. */
 tbody tr {
   transition: background-color 0.15s ease;
 }
 
+/* Highlights a table row when the mouse pointer moves over it. */
 tbody tr:hover td {
   background: var(--primary-soft);
 }
 
+/* Text color for table data cells. */
 td {
   color: var(--text);
 }
 
+/* Message displayed when a table contains no records. */
 .empty {
-  padding: 2rem 1rem;
-  color: var(--muted);
-  text-align: center;
+  padding: 2rem 1rem; /* Adds space around the empty-state message. */
+  color: var(--muted); /* Uses muted text color. */
+  text-align: center; /* Centers the message. */
 }
 
 /* ---------- Buttons, inputs, badges ---------- */
+
+/* ==========================================================
+   7. BUTTONS
+   Defines the shared appearance of buttons across MediLink.
+   ========================================================== */
+
+/* Default button design. */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 38px;
-  padding: 0.52rem 0.9rem;
-  color: var(--text);
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.2;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  cursor: pointer;
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  display: inline-flex; /* Allows icon and text to align horizontally. */
+  align-items: center; /* Vertically centers button content. */
+  justify-content: center; /* Horizontally centers button content. */
+  gap: 0.45rem; /* Adds space between an icon and its label. */
+  min-height: 38px; /* Sets the minimum button height. */
+  padding: 0.52rem 0.9rem; /* Adds internal button spacing. */
+  color: var(--text); /* Uses main text color. */
+  font-size: 0.86rem; /* Sets button text size. */
+  font-weight: 600; /* Makes button text moderately bold. */
+  line-height: 1.2; /* Controls text line height. */
+  background: var(--card); /* Uses the card background. */
+  border: 1px solid var(--border); /* Adds a subtle border. */
+  border-radius: 9px; /* Rounds button corners. */
+  cursor: pointer; /* Shows a pointer cursor. */
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; /* Smoothly animates button interactions. */
 }
 
+/* Default button hover effect. */
 .btn:hover {
   color: var(--primary);
   background: var(--primary-soft);
   border-color: var(--primary);
 }
 
+/* Small movement when a button is pressed. */
 .btn:active {
   transform: translateY(1px);
 }
 
+/* Appearance of disabled buttons. */
 .btn:disabled,
 .btn[disabled] {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
+  opacity: 0.55; /* Makes disabled buttons look faded. */
+  cursor: not-allowed; /* Shows that the button cannot be clicked. */
+  transform: none; /* Prevents the pressed movement effect. */
 }
 
+/* Primary action button, such as Save, Submit, or Add. */
 .btn.primary {
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--primary), #2588b7);
-  border-color: var(--primary);
-  box-shadow: 0 4px 10px rgba(23, 105, 170, 0.15);
+  color: #ffffff; /* Uses white text. */
+  background: linear-gradient(135deg, var(--primary), #2588b7); /* Adds a blue gradient. */
+  border-color: var(--primary); /* Matches the border to the primary color. */
+  box-shadow: 0 4px 10px rgba(23, 105, 170, 0.15); /* Adds a subtle shadow. */
 }
 
+/* Hover appearance of the primary button. */
 .btn.primary:hover {
   color: #ffffff;
   background: var(--primary-hover);
@@ -551,593 +653,729 @@ td {
   box-shadow: 0 6px 14px rgba(23, 105, 170, 0.2);
 }
 
+/* Danger button, used for actions such as deleting records. */
 .btn.danger {
   color: var(--red);
 }
 
+/* Danger button hover appearance. */
 .btn.danger:hover {
   color: #ffffff;
   background: var(--red);
   border-color: var(--red);
 }
 
+/* Smaller button variation. */
 .btn.small {
-  min-height: 30px;
-  padding: 0.3rem 0.58rem;
-  font-size: 0.78rem;
+  min-height: 30px; /* Reduces button height. */
+  padding: 0.3rem 0.58rem; /* Reduces internal spacing. */
+  font-size: 0.78rem; /* Reduces text size. */
 }
 
+/* ==========================================================
+   8. INPUT FIELDS AND FORM CONTROLS
+   Provides a consistent appearance for forms throughout
+   the application.
+   ========================================================== */
+
+/* Shared styling for input, dropdown, and textarea controls. */
 input,
 select,
 textarea {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  padding: 0.68rem 0.8rem;
-  color: var(--text);
-  font-size: 0.9rem;
-  line-height: 1.4;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  display: block; /* Places each control on its own line by default. */
+  width: 100%; /* Makes the control fill its parent container. */
+  min-width: 0; /* Allows controls to shrink inside grids and flex layouts. */
+  padding: 0.68rem 0.8rem; /* Adds internal spacing. */
+  color: var(--text); /* Uses the theme's main text color. */
+  font-size: 0.9rem; /* Sets form control text size. */
+  line-height: 1.4; /* Controls text line spacing. */
+  background: var(--card); /* Uses the card background. */
+  border: 1px solid var(--border); /* Adds a border around the control. */
+  border-radius: 9px; /* Rounds the control corners. */
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; /* Smoothly animates focus and hover changes. */
 }
 
+/* Placeholder text inside input fields and textareas. */
 input::placeholder,
 textarea::placeholder {
-  color: var(--muted);
-  opacity: 0.75;
+  color: var(--muted); /* Uses secondary text color. */
+  opacity: 0.75; /* Makes placeholder text slightly transparent. */
 }
 
+/* Changes the border color when the user hovers over a form control. */
 input:hover,
 select:hover,
 textarea:hover {
   border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
 }
 
+/* Appearance when a form control receives focus. */
 input:focus,
 select:focus,
 textarea:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: var(--focus);
+  outline: none; /* Removes the browser's default focus outline. */
+  border-color: var(--primary); /* Highlights the border in the primary color. */
+  box-shadow: var(--focus); /* Adds the custom focus ring. */
 }
 
+/* Special sizing for checkbox and radio controls. */
 input[type="checkbox"],
 input[type="radio"] {
-  display: inline-block;
-  width: auto;
-  min-width: auto;
-  accent-color: var(--primary);
+  display: inline-block; /* Allows the control to sit beside its label. */
+  width: auto; /* Prevents it from expanding to full width. */
+  min-width: auto; /* Removes the general minimum-width rule. */
+  accent-color: var(--primary); /* Sets the selected checkbox/radio color. */
 }
 
+/* Adds suitable padding around file-upload controls. */
 input[type="file"] {
   padding: 0.45rem;
 }
 
+/* Allows users to resize textareas vertically. */
 textarea {
-  min-height: 100px;
-  resize: vertical;
+  min-height: 100px; /* Sets the minimum textarea height. */
+  resize: vertical; /* Allows vertical resizing but not horizontal resizing. */
 }
 
+/* Makes toolbar input fields and dropdowns use their content width. */
 .toolbar input,
 .toolbar select {
-  width: auto;
-  min-width: 150px;
-  max-width: 100%;
+  width: auto; /* Allows the control to use a flexible width. */
+  min-width: 150px; /* Keeps controls from becoming too narrow. */
+  max-width: 100%; /* Prevents them from exceeding their container. */
 }
 
+/* ==========================================================
+   9. STATUS BADGES
+   Small labels used to display statuses such as Approved,
+   Pending, Rejected, Active, or Completed.
+   ========================================================== */
+
+/* Default badge appearance. */
 .badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.22rem 0.62rem;
-  color: var(--muted);
-  font-size: 0.73rem;
-  font-weight: 700;
-  line-height: 1.4;
-  white-space: nowrap;
-  background: var(--card-muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  display: inline-flex; /* Allows badge text and optional icons to align. */
+  align-items: center; /* Vertically centers badge content. */
+  gap: 0.3rem; /* Adds spacing between badge elements. */
+  padding: 0.22rem 0.62rem; /* Adds internal spacing. */
+  color: var(--muted); /* Uses muted text color by default. */
+  font-size: 0.73rem; /* Sets compact badge text size. */
+  font-weight: 700; /* Makes badge text bold. */
+  line-height: 1.4; /* Controls text line height. */
+  white-space: nowrap; /* Prevents badge text from wrapping. */
+  background: var(--card-muted); /* Uses the muted card background. */
+  border: 1px solid var(--border); /* Adds a subtle border. */
+  border-radius: 999px; /* Creates a pill-shaped badge. */
 }
 
+/* Green badge indicates a successful or positive status. */
 .badge.green { color: var(--badge-green-text); background: var(--badge-green-bg); border-color: transparent; }
+
+/* Amber badge indicates a pending or warning status. */
 .badge.amber { color: var(--badge-amber-text); background: var(--badge-amber-bg); border-color: transparent; }
+
+/* Red badge indicates a rejected, failed, or dangerous status. */
 .badge.red { color: var(--badge-red-text); background: var(--badge-red-bg); border-color: transparent; }
+
+/* Blue badge indicates an informational status. */
 .badge.blue { color: var(--badge-blue-text); background: var(--badge-blue-bg); border-color: transparent; }
 
 /* ---------- Modal forms and toast notifications ---------- */
+
+/* ==========================================================
+   10. MODAL WINDOWS
+   A modal appears above the current page, commonly used
+   for adding or editing records.
+   ========================================================== */
+
+/* Full-screen background layer behind the modal form. */
 .modal {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgba(8, 20, 36, 0.58);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  position: fixed; /* Positions the modal relative to the browser window. */
+  inset: 0; /* Covers the entire viewport. */
+  z-index: 100; /* Places the modal above normal page elements. */
+  display: none; /* Keeps the modal hidden until the open class is added. */
+  align-items: center; /* Vertically centers the modal form. */
+  justify-content: center; /* Horizontally centers the modal form. */
+  padding: 1rem; /* Keeps the modal away from the screen edges. */
+  background: rgba(8, 20, 36, 0.58); /* Darkens the page behind the modal. */
+  backdrop-filter: blur(4px); /* Blurs the background page. */
+  -webkit-backdrop-filter: blur(4px); /* Enables background blur in WebKit browsers. */
 }
 
+/* Makes the modal visible when JavaScript adds the open class. */
 .modal.open {
   display: flex;
 }
 
+/* Actual form displayed inside the modal. */
 .modal form {
-  width: 100%;
-  max-width: 580px;
-  max-height: 90vh;
-  padding: 1.6rem;
-  overflow-y: auto;
-  color: var(--text);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-md);
-  animation: modal-enter 0.18s ease-out;
+  width: 100%; /* Uses available modal width. */
+  max-width: 580px; /* Limits the maximum form width. */
+  max-height: 90vh; /* Prevents the form from exceeding most of the viewport height. */
+  padding: 1.6rem; /* Adds internal spacing. */
+  overflow-y: auto; /* Allows scrolling when the form is taller than the available space. */
+  color: var(--text); /* Uses the main text color. */
+  background: var(--card); /* Uses the card background. */
+  border: 1px solid var(--border); /* Adds a border. */
+  border-radius: 16px; /* Rounds modal corners. */
+  box-shadow: var(--shadow-md); /* Adds a prominent shadow. */
+  animation: modal-enter 0.18s ease-out; /* Plays the modal entrance animation. */
 }
 
+/* Modal heading. */
 .modal h3 {
-  margin: 0 0 1.2rem;
-  font-size: 1.15rem;
-  font-weight: 750;
+  margin: 0 0 1.2rem; /* Adds space below the heading. */
+  font-size: 1.15rem; /* Sets heading size. */
+  font-weight: 750; /* Makes heading bold. */
 }
 
+/* Grid layout for fields inside forms. */
 .fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.95rem;
+  display: grid; /* Uses CSS Grid for form fields. */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* Creates two equal-width columns. */
+  gap: 0.95rem; /* Adds spacing between fields. */
 }
 
+/* Makes a field occupy the full width of the form grid. */
 .fields .full {
-  grid-column: 1 / -1;
+  grid-column: 1 / -1; /* Spans from the first grid column to the last. */
 }
 
+/* Labels inside modal forms. */
 .fields label {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: var(--muted);
-  font-size: 0.79rem;
-  font-weight: 650;
+  display: block; /* Places the label above its control. */
+  margin-bottom: 0.35rem; /* Adds space below the label. */
+  color: var(--muted); /* Uses secondary text color. */
+  font-size: 0.79rem; /* Sets label size. */
+  font-weight: 650; /* Makes the label moderately bold. */
 }
 
+/* Container for modal action buttons. */
 .modal .actions {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.4rem;
+  display: flex; /* Arranges buttons horizontally. */
+  justify-content: flex-end; /* Aligns buttons to the right. */
+  flex-wrap: wrap; /* Allows buttons to wrap on narrow screens. */
+  gap: 0.6rem; /* Adds space between buttons. */
+  margin-top: 1.4rem; /* Adds space above the buttons. */
 }
 
+/* ==========================================================
+   11. TOAST NOTIFICATIONS
+   Small temporary messages displayed near the bottom-right
+   of the screen.
+   ========================================================== */
+
+/* Default toast notification appearance. */
 #toast {
-  position: fixed;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  z-index: 120;
-  max-width: min(420px, calc(100vw - 2rem));
-  padding: 0.85rem 1.1rem;
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 600;
-  background: #18324e;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  transform: translateY(8px);
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  position: fixed; /* Keeps the notification in the same screen position. */
+  right: 1.5rem; /* Positions it away from the right edge. */
+  bottom: 1.5rem; /* Positions it above the bottom edge. */
+  z-index: 120; /* Places the toast above modal and page content. */
+  max-width: min(420px, calc(100vw - 2rem)); /* Prevents the toast from becoming wider than the viewport. */
+  padding: 0.85rem 1.1rem; /* Adds internal spacing. */
+  color: #ffffff; /* Uses white notification text. */
+  font-size: 0.88rem; /* Sets notification text size. */
+  font-weight: 600; /* Makes notification text bold. */
+  background: #18324e; /* Sets the default dark notification background. */
+  border: 1px solid rgba(255, 255, 255, 0.12); /* Adds a subtle border. */
+  border-radius: 10px; /* Rounds notification corners. */
+  box-shadow: var(--shadow-md); /* Adds a shadow. */
+  opacity: 0; /* Hides the toast initially. */
+  transform: translateY(8px); /* Moves the hidden toast slightly downward. */
+  pointer-events: none; /* Prevents the hidden toast from blocking clicks. */
+  transition: opacity 0.2s ease, transform 0.2s ease; /* Animates its appearance and movement. */
 }
 
+/* Makes the toast visible when JavaScript adds the show class. */
 #toast.show {
   opacity: 1;
   transform: translateY(0);
 }
 
+/* Red appearance for error notifications. */
 #toast.error {
   color: #ffffff;
   background: #b8323e;
 }
 
 /* ---------- AI prediction results ---------- */
+
+/* ==========================================================
+   12. AI PREDICTION RESULT DISPLAY
+   Styles the result area used to present prediction output.
+   ========================================================== */
 .result {
-  margin-top: 0.7rem;
-  padding: 0.9rem 1rem;
-  color: var(--text);
-  background: var(--primary-soft);
-  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
-  border-left: 4px solid var(--teal);
-  border-radius: 10px;
+  margin-top: 0.7rem; /* Adds space above the result. */
+  padding: 0.9rem 1rem; /* Adds internal spacing. */
+  color: var(--text); /* Uses the main text color. */
+  background: var(--primary-soft); /* Highlights the result with a soft blue background. */
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent); /* Adds a subtle border mixed with the primary color. */
+  border-left: 4px solid var(--teal); /* Adds a teal indicator on the left side. */
+  border-radius: 10px; /* Rounds the result container corners. */
 }
 
 /* ---------- Login and registration pages ---------- */
+
+/* ==========================================================
+   13. LOGIN PAGE BACKGROUND
+   Creates the full-screen background behind the login box.
+   ========================================================== */
 .login-page {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 2rem 1.2rem;
-  overflow: hidden;
-  isolation: isolate;
+  position: relative; /* Establishes a positioning context for decorative elements. */
+  display: grid; /* Uses CSS Grid to position the login box. */
+  place-items: center; /* Centers the login box horizontally and vertically. */
+  min-height: 100vh; /* Makes the login page at least as tall as the viewport. */
+  padding: 2rem 1.2rem; /* Adds spacing around the login box. */
+  overflow: hidden; /* Hides decorative elements extending beyond the page. */
+  isolation: isolate; /* Creates a separate stacking context for background decorations. */
   background:
     radial-gradient(circle at 15% 15%, rgba(53, 185, 177, 0.22), transparent 32%),
     radial-gradient(circle at 88% 82%, rgba(113, 190, 229, 0.24), transparent 34%),
-    linear-gradient(135deg, #0d4d79 0%, #126b91 52%, #087e83 100%);
+    linear-gradient(135deg, #0d4d79 0%, #126b91 52%, #087e83 100%); /* Combines radial and linear gradients for the background. */
 }
 
+/* Decorative circles behind the login content. */
 .login-page::before,
 .login-page::after {
-  position: absolute;
-  z-index: -1;
-  width: 340px;
-  height: 340px;
-  content: "";
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  pointer-events: none;
+  position: absolute; /* Allows the circles to be positioned independently. */
+  z-index: -1; /* Places the circles behind the login content. */
+  width: 340px; /* Sets default circle width. */
+  height: 340px; /* Sets default circle height. */
+  content: ""; /* Creates the pseudo-elements without visible text. */
+  border: 1px solid rgba(255, 255, 255, 0.14); /* Adds a faint white outline. */
+  border-radius: 50%; /* Makes each element circular. */
+  pointer-events: none; /* Prevents decorative circles from interfering with clicks. */
 }
 
+/* Positions and decorates the upper-right circle. */
 .login-page::before {
-  top: -190px;
-  right: -90px;
-  box-shadow: 0 0 0 35px rgba(255, 255, 255, 0.035), 0 0 0 75px rgba(255, 255, 255, 0.025);
+  top: -190px; /* Moves the circle partly above the screen. */
+  right: -90px; /* Moves it partly outside the right edge. */
+  box-shadow: 0 0 0 35px rgba(255, 255, 255, 0.035), 0 0 0 75px rgba(255, 255, 255, 0.025); /* Creates additional faint circular outlines. */
 }
 
+/* Positions and decorates the lower-left circle. */
 .login-page::after {
-  bottom: -240px;
-  left: -130px;
-  width: 430px;
-  height: 430px;
-  box-shadow: 0 0 0 38px rgba(255, 255, 255, 0.035);
+  bottom: -240px; /* Moves the circle partly below the screen. */
+  left: -130px; /* Moves it partly outside the left edge. */
+  width: 430px; /* Makes this circle larger than the upper circle. */
+  height: 430px; /* Keeps its shape circular. */
+  box-shadow: 0 0 0 38px rgba(255, 255, 255, 0.035); /* Adds another faint circular outline. */
 }
 
+/* ==========================================================
+   14. LOGIN BOX
+   Controls the white panel containing login or registration
+   forms.
+   ========================================================== */
 .login-box {
-  position: relative;
-  width: 100%;
-  max-width: 510px;
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-  overflow: hidden;
-  color: var(--text);
-  background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 20px;
-  box-shadow: 0 24px 70px rgba(3, 26, 47, 0.28);
+  position: relative; /* Establishes a positioning context for the top accent line. */
+  width: 100%; /* Allows the box to use available width. */
+  max-width: 510px; /* Limits the box width on large screens. */
+  padding: clamp(1.5rem, 4vw, 2.5rem); /* Adjusts padding according to screen width. */
+  overflow: hidden; /* Keeps content and decorative elements inside rounded corners. */
+  color: var(--text); /* Uses the main text color. */
+  background: var(--card); /* Uses the card background. */
+  border: 1px solid rgba(255, 255, 255, 0.5); /* Adds a faint border. */
+  border-radius: 20px; /* Rounds the login box corners. */
+  box-shadow: 0 24px 70px rgba(3, 26, 47, 0.28); /* Adds a large shadow to lift the box from the background. */
 }
 
+/* Decorative blue-to-teal line at the top of the login box. */
 .login-box::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 5px;
-  content: "";
-  background: linear-gradient(90deg, var(--primary), var(--teal));
+  position: absolute; /* Positions the line relative to the login box. */
+  top: 0; /* Places it at the top edge. */
+  right: 0; /* Extends it to the right edge. */
+  left: 0; /* Extends it to the left edge. */
+  height: 5px; /* Sets the accent line thickness. */
+  content: ""; /* Creates the pseudo-element. */
+  background: linear-gradient(90deg, var(--primary), var(--teal)); /* Creates the blue-to-teal gradient. */
 }
 
+/* Main heading inside the login box. */
 .login-box h1 {
-  margin: 0 0 0.35rem;
-  color: var(--primary);
-  font-size: clamp(1.6rem, 4vw, 2rem);
-  font-weight: 800;
-  text-align: center;
-  letter-spacing: -0.045em;
+  margin: 0 0 0.35rem; /* Adds a small gap below the heading. */
+  color: var(--primary); /* Uses the primary color. */
+  font-size: clamp(1.6rem, 4vw, 2rem); /* Adjusts heading size for different screens. */
+  font-weight: 800; /* Makes the heading bold. */
+  text-align: center; /* Centers the heading. */
+  letter-spacing: -0.045em; /* Tightens letter spacing. */
 }
 
+/* Subtitle below the login heading. */
 .login-box .subtitle {
-  margin-bottom: 1.6rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
+  margin-bottom: 1.6rem; /* Adds space below the subtitle. */
+  color: var(--muted); /* Uses muted text color. */
+  font-size: 0.9rem; /* Sets subtitle size. */
+  text-align: center; /* Centers the subtitle. */
 }
 
+/* Adds space above forms inside the login box. */
 .login-box form {
   margin-top: 1rem;
 }
 
+/* ==========================================================
+   15. ROLE SELECTION CARDS
+   Displays selectable user roles such as Admin, Doctor,
+   Patient, Staff, Financial, and Insurance.
+   ========================================================== */
+
+/* Responsive grid for role selection cards. */
 .roles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  gap: 0.75rem;
+  display: grid; /* Uses CSS Grid for role cards. */
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); /* Automatically adjusts the number of cards per row. */
+  gap: 0.75rem; /* Adds space between role cards. */
 }
 
+/* Individual role selection card. */
 .role-card {
-  padding: 1rem 0.8rem;
-  color: var(--text);
-  text-align: center;
-  background: var(--card);
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  padding: 1rem 0.8rem; /* Adds internal spacing. */
+  color: var(--text); /* Uses main text color. */
+  text-align: center; /* Centers the role icon and label. */
+  background: var(--card); /* Uses card background. */
+  border: 1.5px solid var(--border); /* Adds a border. */
+  border-radius: 12px; /* Rounds the card corners. */
+  cursor: pointer; /* Indicates that the card is clickable. */
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease; /* Smoothly animates hover and selection effects. */
 }
 
+/* Hover appearance for role cards. */
 .role-card:hover {
-  color: var(--primary);
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
+  color: var(--primary); /* Highlights the role text. */
+  background: var(--primary-soft); /* Adds a light blue background. */
+  border-color: var(--primary); /* Highlights the border. */
+  box-shadow: var(--shadow); /* Adds a subtle shadow. */
+  transform: translateY(-2px); /* Moves the card slightly upward. */
 }
 
+/* Appearance when a role card receives focus or is selected. */
 .role-card:focus-within,
 .role-card.selected,
 .role-card[aria-checked="true"] {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  box-shadow: var(--focus);
+  background: var(--primary-soft); /* Highlights the selected card. */
+  border-color: var(--primary); /* Highlights its border. */
+  box-shadow: var(--focus); /* Adds a visible focus ring. */
 }
 
+/* Icon inside each role selection card. */
 .role-card i,
 .role-card svg {
-  display: block;
-  margin: 0 auto 0.5rem;
-  color: var(--primary);
-  font-size: 1.55rem;
+  display: block; /* Places the icon on its own line. */
+  margin: 0 auto 0.5rem; /* Centers the icon and adds space below it. */
+  color: var(--primary); /* Uses the primary color. */
+  font-size: 1.55rem; /* Sets icon size. */
 }
 
+/* Makes form fields inside the login box use one column instead of two. */
 .login-box form .fields {
   grid-template-columns: 1fr;
 }
 
+/* Shared button appearance inside the login box. */
 .login-box .btn {
-  width: 100%;
-  min-height: 45px;
-  justify-content: center;
-  margin-top: 0.85rem;
-  padding: 0.75rem 1rem;
-  font-size: 0.92rem;
+  width: 100%; /* Makes the button fill the login box width. */
+  min-height: 45px; /* Gives the button a larger clickable area. */
+  justify-content: center; /* Centers button content. */
+  margin-top: 0.85rem; /* Adds space above the button. */
+  padding: 0.75rem 1rem; /* Adds internal spacing. */
+  font-size: 0.92rem; /* Sets button text size. */
 }
 
+/* Text-style link buttons, such as Back or Register. */
 .link {
-  display: block;
-  width: 100%;
-  margin-top: 0.9rem;
-  padding: 0.2rem;
-  color: var(--primary);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-align: center;
-  background: none;
-  border: 0;
-  cursor: pointer;
+  display: block; /* Places the link on its own line. */
+  width: 100%; /* Uses the full available width. */
+  margin-top: 0.9rem; /* Adds space above the link. */
+  padding: 0.2rem; /* Adds a small clickable area. */
+  color: var(--primary); /* Uses primary color. */
+  font: inherit; /* Inherits the surrounding font settings. */
+  font-size: 0.88rem; /* Sets link text size. */
+  font-weight: 600; /* Makes the link moderately bold. */
+  text-align: center; /* Centers the link. */
+  background: none; /* Removes the button background. */
+  border: 0; /* Removes the button border. */
+  cursor: pointer; /* Shows a pointer cursor. */
 }
 
+/* Hover appearance for text-style links. */
 .link:hover {
-  color: var(--teal);
-  text-decoration: underline;
+  color: var(--teal); /* Changes the link color to teal. */
+  text-decoration: underline; /* Underlines the link on hover. */
 }
 
+/* Small helper or informational text below a form. */
 .hint {
-  margin-top: 1.1rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-align: center;
+  margin-top: 1.1rem; /* Adds space above the hint. */
+  color: var(--muted); /* Uses muted text color. */
+  font-size: 0.78rem; /* Makes the hint text small. */
+  text-align: center; /* Centers the hint. */
 }
 
+/* Utility class used to hide elements from display. */
 .hidden {
-  display: none !important;
+  display: none !important; /* Hides the element even if another display rule exists. */
 }
 
 /* ---------- Additional reusable helpers ---------- */
+
+/* ==========================================================
+   16. REUSABLE FORM AND MESSAGE HELPERS
+   These classes can be used by different PHP pages.
+   ========================================================== */
+
+/* Container around a label and its input control. */
 .form-group {
-  min-width: 0;
-  margin-bottom: 1rem;
+  min-width: 0; /* Allows the group to shrink inside layouts. */
+  margin-bottom: 1rem; /* Adds spacing between form groups. */
 }
 
+/* Label inside a form group. */
 .form-group label {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 650;
+  display: block; /* Places the label above its input. */
+  margin-bottom: 0.35rem; /* Adds space below the label. */
+  color: var(--muted); /* Uses secondary text color. */
+  font-size: 0.82rem; /* Sets label size. */
+  font-weight: 650; /* Makes the label moderately bold. */
 }
 
+/* General-purpose message or alert container. */
 .alert {
-  margin: 0 0 1rem;
-  padding: 0.8rem 1rem;
-  color: var(--text);
-  background: var(--card-muted);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  margin: 0 0 1rem; /* Adds space below the alert. */
+  padding: 0.8rem 1rem; /* Adds internal spacing. */
+  color: var(--text); /* Uses the main text color. */
+  background: var(--card-muted); /* Uses the muted card background. */
+  border: 1px solid var(--border); /* Adds a border. */
+  border-radius: 10px; /* Rounds the alert corners. */
 }
 
+/* Success message appearance. */
 .alert.success { color: var(--badge-green-text); background: var(--badge-green-bg); border-color: transparent; }
+
+/* Warning message appearance. */
 .alert.warning { color: var(--badge-amber-text); background: var(--badge-amber-bg); border-color: transparent; }
+
+/* Error message appearance. */
 .alert.error { color: var(--badge-red-text); background: var(--badge-red-bg); border-color: transparent; }
 
+/* Utility classes for changing text color without creating new styles. */
 .text-muted { color: var(--muted) !important; }
 .text-primary { color: var(--primary) !important; }
 .text-success { color: var(--green) !important; }
 .text-danger { color: var(--red) !important; }
 
 /* ---------- Responsive layouts ---------- */
+
+/* ==========================================================
+   17. RESPONSIVE DESIGN: MEDIUM SCREENS
+   Applies when the screen width is 1100px or smaller.
+   ========================================================== */
 @media (max-width: 1100px) {
   .content {
-    padding-right: 1.4rem;
-    padding-left: 1.4rem;
+    padding-right: 1.4rem; /* Reduces right content padding. */
+    padding-left: 1.4rem; /* Reduces left content padding. */
   }
 
   .topbar {
-    padding-right: 1.4rem;
-    padding-left: 1.4rem;
+    padding-right: 1.4rem; /* Reduces right topbar padding. */
+    padding-left: 1.4rem; /* Reduces left topbar padding. */
   }
 }
 
+/* ==========================================================
+   18. RESPONSIVE DESIGN: TABLETS AND SMALLER SCREENS
+   Replaces the fixed sidebar with a slide-in menu.
+   ========================================================== */
 @media (max-width: 860px) {
   .sidebar {
-    z-index: 60;
-    transform: translateX(-105%);
-    box-shadow: none;
+    z-index: 60; /* Places the mobile sidebar above the topbar. */
+    transform: translateX(-105%); /* Moves the sidebar outside the left edge when closed. */
+    box-shadow: none; /* Removes the shadow while closed. */
   }
 
+  /* JavaScript adds the open class to slide the sidebar into view. */
   .sidebar.open {
-    transform: translateX(0);
-    box-shadow: 12px 0 36px rgba(8, 20, 36, 0.2);
+    transform: translateX(0); /* Moves the sidebar back into the visible area. */
+    box-shadow: 12px 0 36px rgba(8, 20, 36, 0.2); /* Adds a shadow when the sidebar is open. */
   }
 
   .main {
-    margin-left: 0;
+    margin-left: 0; /* Removes the desktop space reserved for the sidebar. */
   }
 
   .menu-btn {
-    display: inline-flex;
-    flex: 0 0 40px;
+    display: inline-flex; /* Shows the menu button on smaller screens. */
+    flex: 0 0 40px; /* Gives the button a fixed flex size. */
   }
 
   .content {
-    padding: 1.35rem 1rem 2.5rem;
+    padding: 1.35rem 1rem 2.5rem; /* Reduces dashboard content spacing. */
   }
 
   .topbar {
-    min-height: 64px;
-    padding: 0.7rem 1rem;
+    min-height: 64px; /* Makes the topbar slightly shorter. */
+    padding: 0.7rem 1rem; /* Reduces topbar internal spacing. */
   }
 
   .topbar h1 {
-    font-size: 1.08rem;
+    font-size: 1.08rem; /* Reduces the topbar heading size. */
   }
 
   .fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; /* Changes form grids to a single column. */
   }
 
   .fields .full {
-    grid-column: auto;
+    grid-column: auto; /* Resets full-width fields because the layout now has one column. */
   }
 }
 
+/* ==========================================================
+   19. RESPONSIVE DESIGN: MOBILE PHONES
+   Applies when the screen width is 560px or smaller.
+   ========================================================== */
 @media (max-width: 560px) {
   body {
-    font-size: 14px;
+    font-size: 14px; /* Slightly reduces the default text size. */
   }
 
   .content {
-    padding: 1.1rem 0.8rem 2rem;
+    padding: 1.1rem 0.8rem 2rem; /* Reduces dashboard padding on mobile. */
   }
 
   .topbar {
-    gap: 0.6rem;
-    padding-right: 0.8rem;
-    padding-left: 0.8rem;
+    gap: 0.6rem; /* Reduces spacing between topbar elements. */
+    padding-right: 0.8rem; /* Reduces right padding. */
+    padding-left: 0.8rem; /* Reduces left padding. */
   }
 
   .topbar .right {
-    gap: 0.45rem;
+    gap: 0.45rem; /* Reduces spacing between right-side controls. */
   }
 
   .user-chip {
-    gap: 0.45rem;
-    font-size: 0.8rem;
+    gap: 0.45rem; /* Reduces the gap between avatar and user information. */
+    font-size: 0.8rem; /* Reduces user information text size. */
   }
 
   .user-chip small {
-    font-size: 0.68rem;
+    font-size: 0.68rem; /* Reduces the role text size. */
   }
 
   .avatar {
-    flex-basis: 33px;
-    width: 33px;
-    height: 33px;
+    flex-basis: 33px; /* Reduces the avatar's flex size. */
+    width: 33px; /* Reduces avatar width. */
+    height: 33px; /* Reduces avatar height. */
   }
 
   .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Displays statistics in two columns on mobile. */
+    gap: 0.7rem; /* Reduces space between statistics. */
   }
 
   .stat {
-    padding: 0.9rem;
+    padding: 0.9rem; /* Reduces statistic card padding. */
   }
 
   .stat b {
-    font-size: 1.45rem;
+    font-size: 1.45rem; /* Reduces statistic number size. */
   }
 
   .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.85rem;
+    grid-template-columns: minmax(0, 1fr); /* Displays general grid content in one column. */
+    gap: 0.85rem; /* Reduces grid spacing. */
   }
 
   .card {
-    padding: 1rem;
-    border-radius: 12px;
+    padding: 1rem; /* Reduces card padding. */
+    border-radius: 12px; /* Slightly reduces card corner rounding. */
   }
 
   .toolbar {
-    align-items: stretch;
+    align-items: stretch; /* Allows toolbar items to stretch across available space. */
   }
 
   .toolbar h3 {
-    flex-basis: 100%;
+    flex-basis: 100%; /* Makes the toolbar heading occupy its own row. */
   }
 
   .toolbar input,
   .toolbar select {
-    flex: 1 1 135px;
-    min-width: 0;
+    flex: 1 1 135px; /* Allows controls to grow and shrink with a preferred width of 135px. */
+    min-width: 0; /* Allows controls to shrink when space is limited. */
   }
 
   .chart-box {
-    height: 235px;
+    height: 235px; /* Reduces chart height for mobile screens. */
   }
 
   .login-page {
-    padding: 1rem 0.7rem;
+    padding: 1rem 0.7rem; /* Reduces login page outer spacing. */
   }
 
   .login-box {
-    padding: 1.5rem 1.15rem;
-    border-radius: 16px;
+    padding: 1.5rem 1.15rem; /* Reduces login box internal spacing. */
+    border-radius: 16px; /* Slightly reduces login box corner rounding. */
   }
 
   .roles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Displays role cards in two columns on mobile. */
   }
 
   .modal {
-    align-items: flex-end;
-    padding: 0.5rem;
+    align-items: flex-end; /* Positions the modal near the bottom of the screen. */
+    padding: 0.5rem; /* Reduces the space around the modal. */
   }
 
   .modal form {
-    max-height: 92vh;
-    padding: 1.2rem;
-    border-radius: 16px 16px 12px 12px;
+    max-height: 92vh; /* Allows the modal form to use more of the mobile screen height. */
+    padding: 1.2rem; /* Reduces modal form padding. */
+    border-radius: 16px 16px 12px 12px; /* Gives the modal a mobile-friendly shape. */
   }
 
   #toast {
-    right: 0.8rem;
-    bottom: 0.8rem;
-    left: 0.8rem;
-    max-width: none;
+    right: 0.8rem; /* Adjusts toast spacing from the right edge. */
+    bottom: 0.8rem; /* Adjusts toast spacing from the bottom edge. */
+    left: 0.8rem; /* Adds matching spacing from the left edge. */
+    max-width: none; /* Allows the toast to use the available mobile width. */
   }
 }
 
+/* ==========================================================
+   20. RESPONSIVE DESIGN: VERY SMALL PHONES
+   Applies to screens 360px wide or smaller.
+   ========================================================== */
 @media (max-width: 360px) {
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; /* Displays statistics in one column. */
   }
 
   .roles {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; /* Displays role cards in one column. */
   }
 }
 
+/* ==========================================================
+   21. ACCESSIBILITY: REDUCED MOTION
+   Respects the user's operating-system preference to reduce
+   animations and transitions.
+   ========================================================== */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important; /* Disables smooth scrolling. */
+    animation-duration: 0.01ms !important; /* Makes animations effectively instantaneous. */
+    animation-iteration-count: 1 !important; /* Prevents repeated animations. */
+    transition-duration: 0.01ms !important; /* Makes transitions effectively instantaneous. */
   }
 }
 
+/* ==========================================================
+   22. MODAL ENTRY ANIMATION
+   Defines how a modal form appears when it is opened.
+   ========================================================== */
 @keyframes modal-enter {
-  from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(8px) scale(0.99); } /* Starts slightly transparent, lower, and smaller. */
+  to { opacity: 1; transform: translateY(0) scale(1); } /* Ends fully visible in its normal position and size. */
 }
