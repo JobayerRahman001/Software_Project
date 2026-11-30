@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<!--
+    Declares that this document follows the HTML5 standard.
+
+    HTML5 is the modern version of HTML used to structure webpages.
+    This declaration helps the browser render the page using
+    standard HTML5 rules rather than an older compatibility mode.
+-->
+
+<html lang="en">
+<!--
+    The <html> element is the root element of the entire webpage.
+    All other HTML elements are placed inside this element.
+
+    lang="en" specifies that the primary language of this webpage is English.
+    This information helps browsers, search engines, and screen readers
+    understand which language should be used when processing the page.
+-->
+
+<head>
+    <!--
+        The <head> section contains information about the webpage
+        that is generally not displayed as visible page content.
+
+        It includes metadata, the browser tab title, external resources,
+        font imports, icon libraries, and stylesheet connections.
+    -->
+
+    <meta charset="UTF-8">
+    <!--
+        Defines the character encoding used by the webpage.
+
+        UTF-8 supports a wide range of characters, including:
+        - English letters
+        - Numbers and punctuation
+        - Special symbols
+        - Characters from different languages
+
+        This helps prevent text from appearing incorrectly
+        when the browser displays the webpage.
+    -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        Configures how the webpage should be displayed on different devices.
+
+        name="viewport" tells the browser that this metadata controls
+        the visible area of the webpage.
+
+        width=device-width makes the webpage width match the actual
+        width of the device screen.
+
+        initial-scale=1 sets the initial zoom level to 100%.
+
+        These settings are important for responsive web design,
+        allowing MediLink to display properly on desktop computers,
+        tablets, and mobile phones.
+    -->
+
+    <meta name="theme-color" content="#0b2340">
+    <!--
+        Defines the browser interface theme color on supported devices.
+
+        content="#0b2340" specifies a dark blue color.
+
+        Supported mobile browsers may use this color for parts of
+        their browser interface, such as the address bar or toolbar.
+
+        This helps maintain a consistent visual appearance
+        with MediLink's dark blue healthcare design.
+    -->
+
+    <title>MediLink | Healthcare Management</title>
+    <!--
+        Sets the title of the webpage.
+
+        This text appears in the browser tab and may also be used
+        as the title when the page is bookmarked.
+
+        "MediLink | Healthcare Management" identifies the application
+        and describes its main purpose.
+    -->
+
+    <meta name="description" content="MediLink healthcare management platform. Secure access for patients, doctors and healthcare professionals.">
+    <!--
+        Provides a short description of the webpage.
+
+        name="description" identifies this metadata as the page description.
+
+        content contains the actual descriptive text about MediLink.
+
+        Search engines may use this description when displaying
+        the webpage in search results.
+
+        It can also be used by other services when generating
+        a preview of the webpage.
+    -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!--
+        Establishes an early connection to the Google Fonts server.
+
+        rel="preconnect" tells the browser to prepare a connection
+        to the specified external domain before the resource is requested.
+
+        This can reduce connection setup time when the browser later
+        downloads the font stylesheet.
+
+        It is a performance optimization that can help fonts load faster.
+    -->
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!--
+        Establishes an early connection to Google's font file server.
+
+        fonts.gstatic.com is the domain from which Google Fonts
+        commonly delivers the actual font files.
+
+        crossorigin enables the appropriate cross-origin connection
+        behavior when the browser requests font resources.
+
+        Together with the previous preconnect link, this can reduce
+        the time required to load the external font files.
+    -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!--
+        Imports the Inter font family from Google Fonts.
+
+        The URL specifies the font family and the font weights required:
+
+        400 = Regular
+        500 = Medium
+        600 = Semi-bold
+        700 = Bold
+        800 = Extra-bold
+
+        rel="stylesheet" tells the browser that the linked resource
+        is a CSS stylesheet.
+
+        display=swap allows the browser to display fallback text
+        while the custom font is loading, then replace it with Inter.
+
+        Once loaded, the Inter font can be used throughout MediLink
+        through CSS font-family declarations.
+    -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!--
+        Loads Font Awesome version 6.5.1 from the Cloudflare CDN.
+
+        Font Awesome is an external icon library that provides
+        ready-made icons through CSS classes.
+
+        For example, the project can use classes such as:
+        - fa-user       for a user icon
+        - fa-heartbeat  for a healthcare-related icon
+        - fa-lock       for a security icon
+        - fa-calendar   for a calendar icon
+
+        rel="stylesheet" tells the browser to load this resource as CSS.
+
+        Using this library avoids the need to manually create
+        every icon used in the MediLink interface.
+    -->
+
+    <link rel="stylesheet" href="css/style.css">
+    <!--
+        Connects the webpage to MediLink's external CSS stylesheet.
+
+        href="css/style.css" specifies the relative path to the stylesheet.
+
+        The browser looks for the css folder and loads style.css from it.
+
+        This stylesheet controls the visual design of the webpage, including:
+        - Background colors and text colors
+        - Font styles and sizes
+        - Layout and spacing
+        - Buttons and input fields
+        - Login and registration sections
+        - Responsive behavior for different screen sizes
+
+        Keeping CSS in a separate file makes the project easier
+        to organize, maintain, and reuse across multiple pages.
+    -->
+    <style>
+        /* =====================================================
+           MEDILINK - LANDING AND AUTHENTICATION DESIGN
+           Existing IDs, API endpoints and workflow preserved.
+        ===================================================== */
+
+        /* :root defines CSS custom properties (variables).
+           These variables can be reused throughout the stylesheet. */
+        :root {
+            --ml-primary: #2563eb;
+            --ml-primary-dark: #1d4ed8;
+            --ml-teal: #14b8a6;
+            --ml-navy: #0b2340;
+            --ml-navy-light: #143759;
+
+            --ml-bg: #f3f7fc;
+            --ml-white: #ffffff;
+            --ml-text: #172b45;
+            --ml-muted: #718198;
+            --ml-border: #dce6f0;
+
+            --ml-radius: 15px;
+            --ml-shadow: 0 20px 60px rgba(15, 35, 60, 0.09);
+        }
+
+        /* Applies border-box sizing to all elements.
+           Width and height calculations include padding and borders. */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Main login page styling. */
+        body.login-page {
+            min-height: 100vh;
+            padding: 0;
+            display: block;
+            background: var(--ml-bg);
+            color: var(--ml-text);
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Makes buttons, inputs and select elements inherit the page font. */
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        /* Displays a pointer cursor when hovering over buttons. */
+        button {
+            cursor: pointer;
+        }
+
+        /* Main layout wrapper.
+           CSS Grid creates two columns for the visual and authentication panels. */
+        .ml-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+        }
+
+        /* ---------- Left visual panel ---------- */
+
+        /* Styles the left side of the landing page.
+           Flexbox arranges its child sections vertically. */
+        .ml-visual {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 100vh;
+            padding: 42px clamp(28px, 5vw, 76px);
+            overflow: hidden;
+            color: white;
+
+            /* Combines radial and linear gradients to create the background. */
+            background:
+                radial-gradient(circle at 15% 15%, rgba(37,99,235,.30), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(20,184,166,.20), transparent 35%),
+                linear-gradient(145deg, #071a31, #0b2949 55%, #103b59);
+        }
+
+        /* Creates a decorative grid pattern over the left panel.
+           ::before is a CSS pseudo-element. */
+        .ml-visual::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 42px 42px;
+            pointer-events: none;
+        }
+
+        /* Creates decorative circular outlines on the left panel. */
+        .ml-visual::after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            right: -190px;
+            top: 20%;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.08);
+            box-shadow:
+                0 0 0 45px rgba(255,255,255,.02),
+                0 0 0 90px rgba(255,255,255,.015);
+            pointer-events: none;
+        }
+
+        /* Keeps the main left-panel content above the decorative backgrounds. */
+        .ml-visual-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+        }
+
+        /* Brand */
+
+        /* Aligns the MediLink logo and brand name horizontally. */
+        .ml-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            text-decoration: none;
+        }
+
+        /* Creates the square background behind the brand icon. */
+        .ml-mark {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: white;
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            box-shadow: 0 8px 25px rgba(20,184,166,.25);
+        }
+
+        /* Controls the size of the icon inside the brand mark. */
+        .ml-mark i {
+            font-size: 1.4rem;
+        }
+
+        /* Styles the small subtitle below the MediLink brand name. */
+        .ml-brand small {
+            display: block;
+            color: #91a9c1;
+            font-size: .65rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Hero */
+
+        /* Positions the main promotional content vertically in the left panel. */
+        .ml-hero {
+            max-width: 610px;
+            margin: auto 0;
+            padding: 50px 0;
+        }
+
+        /* Styles the small introductory badge above the main heading. */
+        .ml-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 13px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 30px;
+            color: #a9c7e0;
+            background: rgba(255,255,255,.055);
+            font-size: .76rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 27px;
+        }
+
+        /* Creates the small circular indicator in the introductory badge. */
+        .ml-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--ml-teal);
+            box-shadow: 0 0 12px rgba(20,184,166,.9);
+            animation: mlPulse 1.8s ease-in-out infinite;
+        }
+
+        /* Defines the pulsing animation of the small indicator. */
+        @keyframes mlPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .4; }
+        }
+
+        /* Styles the main promotional heading.
+           clamp() makes the font size responsive within specified limits. */
+        .ml-hero h1 {
+            max-width: 610px;
+            color: #fff;
+            font-size: clamp(2.4rem, 4.3vw, 4.1rem);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -2.3px;
+        }
+
+        /* Highlights the span inside the main heading using teal. */
+        .ml-hero h1 span {
+            color: #40d5c2;
+        }
+
+        /* Styles the paragraph below the main heading. */
+        .ml-hero > p {
+            max-width: 470px;
+            margin-top: 23px;
+            color: #a5bad0;
+            font-size: 1.02rem;
+            line-height: 1.8;
+        }
+
+        /* Animated healthcare visual */
+
+        /* Styles the card containing the healthcare technology animation. */
+        .ml-wave-card {
+            margin-top: 38px;
+            padding: 19px 20px 12px;
+            border: 1px solid rgba(255,255,255,.11);
+            border-radius: 17px;
+            background: linear-gradient(120deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+            backdrop-filter: blur(12px);
+            box-shadow: 0 18px 45px rgba(0,0,0,.15);
+            animation: mlFloat 4.5s ease-in-out infinite;
+        }
+
+        /* Defines the floating animation of the healthcare visual card. */
+        @keyframes mlFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Arranges the ECG card heading and status horizontally. */
+        .ml-wave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #d6e5f3;
+            font-size: .77rem;
+            font-weight: 600;
+        }
+
+        /* Aligns the small indicator and its label. */
+        .ml-wave-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Styles the small circular indicator beside the healthcare label. */
+        .ml-wave-label span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--ml-teal);
+        }
+
+        /* Gives the connection status a teal color. */
+        .ml-wave-status {
+            color: #6fe0d1;
+        }
+
+        /* Styles the HTML canvas where JavaScript draws the ECG animation. */
+        #ecg {
+            display: block;
+            width: 100%;
+            height: 105px;
+            margin-top: 10px;
+        }
+
+        /* Creates a three-column layout for the feature list. */
+        .ml-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /* Aligns each feature icon and its text. */
+        .ml-feature {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #b8cbe0;
+            font-size: .76rem;
+            font-weight: 500;
+        }
+
+        /* Styles the feature icons with the teal theme color. */
+        .ml-feature i {
+            color: #42d4c1;
+        }
+
+        /* Styles the copyright text at the bottom of the visual panel. */
+        .ml-footer {
+            position: relative;
+            z-index: 1;
+            color: #809bb6;
+            font-size: .75rem;
+        }
+
+        /* ---------- Right authentication panel ---------- */
+
+        /* Creates the right side containing the login and registration forms. */
+        .ml-auth-panel {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 45px 30px;
+            background: var(--ml-bg);
+        }
+
+        /* Styles the white authentication card containing all three steps. */
+        .login-box {
+            width: 100%;
+            max-width: 590px;
+            margin: auto;
+            padding: clamp(22px, 3vw, 38px);
+            border: 1px solid rgba(220,230,240,.85);
+            border-radius: 22px;
+            background: var(--ml-white);
+            box-shadow: var(--ml-shadow);
+            animation: mlAppear .65s ease both;
+        }
+
+        /* Defines the appearance animation when the authentication card loads. */
+        @keyframes mlAppear {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hides the mobile-specific brand by default. */
+        .ml-mobile-brand {
+            display: none;
+        }
+
+        /* Styles the MediLink heading inside the authentication card. */
+        .login-box h1 {
+            color: var(--ml-navy);
+            font-size: 1.55rem;
+            text-align: left;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        /* Changes the heartbeat icon color and spacing. */
+        .login-box h1 i {
+            color: var(--ml-teal);
+            margin-right: 7px;
+        }
+
+        /* Styles the subtitle under the authentication heading. */
+        .login-box > .subtitle {
+            color: var(--ml-muted);
+            text-align: left;
+            font-size: .84rem;
+            margin: 5px 0 28px;
+        }
+
+        /* Adds spacing below the heading section of each form step. */
+        .ml-form-heading {
+            margin-bottom: 18px;
+        }
+
+        /* Styles the heading of the login or registration form. */
+        .ml-form-heading h2 {
+            color: var(--ml-text);
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        /* Styles the descriptive text below the form heading. */
+        .ml-form-heading p {
+            margin-top: 6px;
+            color: var(--ml-muted);
+            font-size: .87rem;
+        }
+
+        /* Adds spacing between individual form fields. */
+        .ml-field {
+            margin-bottom: 17px;
+        }
+
+        /* Styles labels used in the forms. */
+        .ml-field label,
+        .login-box .fields label {
+            display: block;
+            margin-bottom: 8px;
+            color: #253e59;
+            font-size: .83rem;
+            font-weight: 700;
+        }
+
+        /* Provides a positioning container for input icons and controls. */
+        .ml-input-wrap {
+            position: relative;
+        }
+
+        /* Positions icons inside input fields. */
+        .ml-input-wrap > i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #92a3b8;
+            pointer-events: none;
+        }
+
+        /* Shared styling for input fields and select elements. */
+        .ml-input-wrap input,
+        .ml-input-wrap select,
+        .login-box input,
+        .login-box select {
+            width: 100%;
+            min-height: 50px;
+            padding: 11px 15px;
+            border: 1px solid var(--ml-border);
+            border-radius: 11px;
+            color: var(--ml-text);
+            background: #fff;
+            font-size: .88rem;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        /* Adds extra left padding so input text does not overlap the icon. */
+        .ml-input-wrap input,
+        .ml-input-wrap select {
+            padding-left: 44px;
+        }
+
+        /* Highlights the input when a user clicks or focuses on it. */
+        .login-box input:focus,
+        .login-box select:focus {
+            border-color: var(--ml-primary);
+            box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+            outline: none;
+        }
+
+        /* Styles the placeholder text inside input fields. */
+        .ml-input-wrap input::placeholder {
+            color: #a6b3c2;
+        }
+
+        /* Displays a pointer cursor when selecting an option. */
+        .ml-input-wrap select {
+            cursor: pointer;
+        }
+
+        /* Reserves space on the right side of the password field for Show/Hide. */
+        .ml-password {
+            padding-right: 75px !important;
+        }
+
+        /* Positions and styles the Show/Hide password button. */
+        .ml-toggle {
+            position: absolute;
+            top: 6px;
+            right: 7px;
+            height: 38px;
+            padding: 0 11px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ml-primary);
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        /* Adds a light background when hovering over the password toggle. */
+        .ml-toggle:hover {
+            background: #eff5ff;
+        }
+
+        /* ---------- Role selection ---------- */
+
+        /* Creates a two-column grid for the available user roles. */
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        /* Styles each selectable role card. */
+        .role-card {
+            position: relative;
+            min-width: 0;
+            min-height: 105px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px;
+            border: 1px solid var(--ml-border);
+            border-radius: 13px;
+            background: #fff;
+            color: var(--ml-text);
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+        }
+
+        /* Changes the role card appearance when the mouse hovers over it. */
+        .role-card:hover {
+            border-color: var(--ml-primary);
+            background: #f4f8ff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(37,99,235,.09);
+        }
+
+        /* Provides a visible keyboard focus indicator for accessibility. */
+        .role-card:focus-visible {
+            outline: 3px solid rgba(37,99,235,.35);
+            outline-offset: 2px;
+        }
+
+        /* Styles the icon inside each role card. */
+        .role-card i {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            color: var(--ml-primary);
+            background: #edf4ff;
+            font-size: 1rem;
+        }
+
+        /* Styles the role name displayed in each card. */
+        .role-card .role-name {
+            color: #263f5b;
+            font-size: .83rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        /* Positions the small arrow icon in the top-right corner of each role card. */
+        .role-card .role-arrow {
+            position: absolute;
+            right: 13px;
+            top: 15px;
+            color: #9aabc0;
+            font-size: .75rem;
+        }
+
+        /* Styles the short instruction above the role cards. */
+        .ml-role-intro {
+            margin-bottom: 15px;
+            color: var(--ml-muted);
+            font-size: .86rem;
+        }
+
+        /* ---------- Buttons ---------- */
+
+        /* Styles the main login and registration submit buttons. */
+        .login-box .btn.primary {
+            width: 100%;
+            min-height: 51px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 9px;
+            border: 0;
+            border-radius: 11px;
+            color: #fff;
+            background: linear-gradient(110deg, #2563eb, #1d4ed8);
+            font-size: .92rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(37,99,235,.2);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        /* Adds a hover effect to the main form buttons. */
+        .login-box .btn.primary:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(37,99,235,.28);
+        }
+
+        /* Changes the appearance of the button while it is disabled. */
+        .login-box .btn.primary:disabled {
+            opacity: .7;
+            cursor: progress;
+            transform: none;
+        }
+
+        /* Arranges secondary links, such as Create Account and Back. */
+        .ml-secondary-actions {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        /* Styles secondary action buttons that look like text links. */
+        .link {
+            width: auto;
+            display: inline-flex;
+            margin: 0;
+            color: var(--ml-primary);
+            background: transparent;
+            border: 0;
+            font-size: .81rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        /* Adds an underline and darker color when hovering over a link. */
+        .link:hover {
+            color: var(--ml-primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Styles smaller hint and informational text. */
+        .hint {
+            color: var(--ml-muted);
+            font-size: .77rem;
+            line-height: 1.6;
+        }
+
+        /* Styles the message container used for errors and success messages. */
+        #msg {
+            display: none;
+            margin-top: 17px;
+            padding: 12px 14px;
+            border: 1px solid #f2caca;
+            border-radius: 10px;
+            color: #b52b2b;
+            background: #fff0f0;
+            font-size: .83rem;
+            text-align: left;
+        }
+
+        /* Displays the message container when JavaScript adds the show class. */
+        #msg.show {
+            display: block;
+            animation: mlAppear .2s ease;
+        }
+
+        /* Changes the message appearance when the success class is added. */
+        #msg.success {
+            border-color: #b6e5d7;
+            color: #087a60;
+            background: #eafaf4;
+        }
+
+        /* Styles the demo-account information box. */
+        .ml-demo {
+            margin-top: 18px;
+            padding: 12px 14px;
+            border: 1px solid #e3eaf4;
+            border-radius: 10px;
+            background: #f7faff;
+            color: #718198;
+            font-size: .74rem;
+            line-height: 1.6;
+        }
+
+        /* Highlights important text in the demo box. */
+        .ml-demo strong {
+            color: #405a76;
+        }
+
+        /* Aligns the security message and shield icon at the bottom. */
+        .ml-security {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 25px;
+            color: #8a9bb0;
+            font-size: .73rem;
+            text-align: center;
+        }
+
+        /* Gives the security icon a green color. */
+        .ml-security i {
+            color: #14a58f;
+        }
+
+        /* Hides elements completely, including their layout space.
+           !important gives this display rule priority over other display rules. */
+        .ml-hidden {
+            display: none !important;
+        }
+
+        /* ---------- Form layout ---------- */
+
+        /* Sets the default form field layout to one column. */
+        .login-box form .fields {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        /* Prevents individual field containers from exceeding their grid width. */
+        .login-box .fields > div {
+            min-width: 0;
+        }
+
+        /* Creates a two-column grid for patient registration fields. */
+        .ml-registration-fields {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+
+        /* Makes fields with the full class span both registration columns. */
+        .ml-registration-fields .full {
+            grid-column: 1 / -1;
+        }
+
+        /* ---------- Responsive ---------- */
+
+        /* Applies responsive layout changes when the screen is 1000px or narrower. */
+        @media (max-width: 1000px) {
+            .ml-shell {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .ml-visual {
+                padding: 35px 30px;
+            }
+
+            .ml-hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .ml-features {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+        /* Changes the page to a single-column layout on screens up to 800px. */
+        @media (max-width: 800px) {
+            .ml-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .ml-visual {
+                min-height: auto;
+                padding: 25px 25px 30px;
+            }
+
+            .ml-hero {
+                padding: 35px 0 10px;
+            }
+
+            .ml-hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .ml-hero > p {
+                margin-top: 14px;
+                font-size: .9rem;
+            }
+
+            .ml-wave-card {
+                margin-top: 25px;
+            }
+
+            .ml-features {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .ml-footer {
+                display: none;
+            }
+
+            .ml-auth-panel {
+                min-height: auto;
+                padding: 35px 20px;
+            }
+        }
+
+        /* Further adjusts the layout for smaller mobile screens. */
+        @media (max-width: 520px) {
+            .ml-visual {
+                padding: 22px 20px;
+            }
+
+            .ml-hero {
+                padding: 30px 0 5px;
+            }
+
+            .ml-hero h1 {
+                font-size: 2.1rem;
+                letter-spacing: -1px;
+            }
+
+            .ml-wave-card {
+                padding: 14px;
+            }
+
+            #ecg {
+                height: 80px;
+            }
+
+            .ml-features {
+                grid-template-columns: 1fr;
+            }
+
+            .ml-auth-panel {
+                padding: 25px 13px;
+            }
+
+            .login-box {
+                padding: 22px 17px;
+                border-radius: 17px;
+            }
+
+            .ml-registration-fields {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Respects the operating system's reduced-motion accessibility preference.
+           Reduces animation and transition durations for users who prefer less motion. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head><body class="login-page">
+<!-- Starts the visible webpage and applies the login-page CSS styling. -->
+
+<div class="ml-shell">
+<!-- Main two-column layout wrapper. -->
+
+    <!-- =================================================
+         LEFT: MEDILINK BRANDING AND VISUAL
+    ================================================== -->
+
+    <aside class="ml-visual">
+    <!-- The left promotional panel containing MediLink branding and features. -->
+
+        <div class="ml-visual-inner">
+        <!-- Inner wrapper keeps the content above the decorative background. -->
+
+            <a href="index.html" class="ml-brand">
+            <!-- Clicking the brand takes the user to the index page. -->
+
+                <span class="ml-mark">
+                    <!-- Displays the MediLink icon inside a styled box. -->
+                    <i class="fas fa-plus"></i>
+                    <!-- Font Awesome plus icon. -->
+                </span>
+
+                <span>
+                    MediLink
+                    <!-- Displays the brand name. -->
+
+                    <small>Healthcare Management</small>
+                    <!-- Displays the small brand subtitle. -->
+                </span>
+            </a>
+
+            <div class="ml-hero">
+            <!-- Contains the main promotional heading and healthcare visual. -->
+
+                <div class="ml-eyebrow">
+                <!-- Small introductory label above the main heading. -->
+
+                    <span class="ml-dot"></span>
+                    <!-- Animated indicator dot. -->
+
+                    Connected Healthcare Platform
+                    <!-- Introductory text. -->
+                </div>
+
+                <h1>
+                    Better care starts with
+                    <span>better connection.</span>
+                    <!-- Highlights the second part of the heading using teal. -->
+                </h1>
+
+                <p>
+                    One secure platform connecting patients,
+                    doctors and healthcare professionals.
+                    Manage care, records and daily operations
+                    through your dedicated workspace.
+                    <!-- Explains the purpose of the MediLink platform. -->
+                </p>
+
+                <div class="ml-wave-card">
+                <!-- Card displaying the animated healthcare waveform. -->
+
+                    <div class="ml-wave-header">
+                    <!-- Header area of the waveform card. -->
+
+                        <div class="ml-wave-label">
+                            <span></span>
+                            <!-- Small teal indicator. -->
+
+                            Healthcare Technology
+                        </div>
+
+                        <div class="ml-wave-status">
+                            <i class="fas fa-circle-check"></i>
+                            <!-- Font Awesome check-circle icon. -->
+
+                            Connected
+                            <!-- Displays the connection status text. -->
+                        </div>
+                    </div>
+
+                    <canvas id="ecg" aria-hidden="true"></canvas>
+                    <!-- HTML canvas where JavaScript draws the ECG-style animation.
+                         aria-hidden prevents assistive technology from treating
+                         this decorative visual as meaningful content. -->
+
+                </div>
+
+                <div class="ml-features">
+                <!-- Displays three main platform features. -->
+
+                    <div class="ml-feature">
+                        <i class="fas fa-shield-halved"></i>
+                        <!-- Security icon. -->
+                        Secure Access
+                    </div>
+
+                    <div class="ml-feature">
+                        <i class="fas fa-users"></i>
+                        <!-- Users icon. -->
+                        Role-Based Workspaces
+                    </div>
+
+                    <div class="ml-feature">
+                        <i class="fas fa-heart-pulse"></i>
+                        <!-- Healthcare icon. -->
+                        Connected Care
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ml-footer">
+            <!-- Copyright section at the bottom of the left panel. -->
+
+                &copy; <span id="current-year"></span> MediLink. All rights reserved.
+                <!-- JavaScript automatically inserts the current year into this span. -->
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =================================================
+         RIGHT: AUTHENTICATION
+    ================================================== -->
+
+    <main class="ml-auth-panel">
+    <!-- Right panel containing role selection, login and registration. -->
+
+        <div class="login-box">
+        <!-- Main white card containing the authentication workflow. -->
+
+            <h1>
+                <i class="fas fa-heartbeat"></i>
+                <!-- Heartbeat icon. -->
+
+                MediLink
+                <!-- Platform name. -->
+            </h1>
+
+            <p class="subtitle">
+                Healthcare management system
+                <!-- Short description beneath the heading. -->
+            </p>
+
+
+            <!-- STEP 1: ROLE SELECTION -->
+
+            <section id="step-role">
+            <!-- First step: allows users to choose their account role. -->
+
+                <div class="ml-form-heading">
+                    <h2>Welcome back</h2>
+                    <p>Select your role to access your workspace.</p>
+                </div>
+
+                <p class="ml-role-intro">
+                    Continue as:
+                </p>
+
+                <div class="roles" id="roles"></div>
+                <!-- JavaScript dynamically generates the role buttons
+                     and inserts them into this container. -->
+
+            </section>
+
+
+            <!-- STEP 2: LOGIN -->
+
+            <form id="step-login" class="hidden">
+            <!-- Login form.
+                 The hidden class initially hides this form.
+                 JavaScript displays it after the user selects a role. -->
+
+                <div class="ml-form-heading">
+                    <h2 id="login-title">Sign in</h2>
+                    <!-- JavaScript changes this heading based on the selected role. -->
+
+                    <p>Enter your account details to continue.</p>
+                </div>
+
+                <div class="fields">
+                <!-- Container for the login input fields. -->
+
+                    <div class="ml-field">
+                        <label for="login-email">Email address</label>
+                        <!-- Label connected to the email input using its ID. -->
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <!-- Email icon. -->
+
+                            <input
+                                id="login-email"
+                                type="email"
+                                name="email"
+                                autocomplete="username"
+                                placeholder="name@hospital.com"
+                                required
+                            >
+                            <!-- Collects the user's email address.
+                                 type=email provides browser email validation.
+                                 required prevents empty submission.
+                                 autocomplete helps browsers fill saved credentials. -->
+                        </div>
+                    </div>
+
+                    <div class="ml-field">
+                        <label for="login-password">Password</label>
+                        <!-- Password field label. -->
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-lock"></i>
+                            <!-- Lock icon. -->
+
+                            <input
+                                id="login-password"
+                                class="ml-password"
+                                type="password"
+                                name="password"
+                                autocomplete="current-password"
+                                placeholder="Enter your password"
+                                required
+                            >
+                            <!-- Collects the user's password.
+                                 type=password hides the entered characters.
+                                 autocomplete=current-password identifies
+                                 this as an existing account password. -->
+
+                            <button
+                                type="button"
+                                class="ml-toggle"
+                                id="toggle-password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show
+                                <!-- JavaScript changes this button to Hide
+                                     when the password becomes visible. -->
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="btn primary" type="submit" id="login-submit">
+                    <span>Sign in to your account</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <!-- Submits the login form and displays an arrow icon. -->
+                </button>
+
+                <div class="ml-secondary-actions">
+                <!-- Additional actions below the main login button. -->
+
+                    <button
+                        type="button"
+                        class="link"
+                        id="to-register"
+                    >
+                        New patient? Create an account
+                        <!-- Opens the patient registration form.
+                             JavaScript only displays this option for patients. -->
+                    </button>
+
+                    <button
+                        type="button"
+                        class="link back"
+                    >
+                        <i class="fas fa-arrow-left"></i>
+                        &nbsp;Change role
+                        <!-- Returns the user to the role selection step. -->
+                    </button>
+
+                </div>
+
+                <div class="ml-demo">
+                    <strong>Demo account:</strong><br>
+                    admin@medilink.com / password123<br>
+                    Use only if this account exists in your database.
+                    <!-- Displays example login credentials for demonstration.
+                         These credentials only work if the account exists in the database. -->
+                </div>
+
+            </form>
+
+
+            <!-- STEP 3: PATIENT REGISTRATION -->
+
+            <form id="step-register" class="hidden">
+            <!-- Registration form, initially hidden.
+                 It is displayed when a patient clicks Create an account. -->
+
+                <div class="ml-form-heading">
+                    <h2>Create your account</h2>
+                    <p>Register as a patient to get started.</p>
+                </div>
+
+                <div class="fields ml-registration-fields">
+                <!-- Container for the registration fields.
+                     CSS creates a two-column layout on larger screens. -->
+
+                    <div class="ml-field full">
+                        <label for="register-name">Full name</label>
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-user"></i>
+
+                            <input
+                                id="register-name"
+                                name="full_name"
+                                type="text"
+                                autocomplete="name"
+                                placeholder="Enter your full name"
+                                required
+                            >
+                            <!-- Collects the patient's full name. -->
+                        </div>
+                    </div>
+
+                    <div class="ml-field full">
+                        <label for="register-email">Email address</label>
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-envelope"></i>
+
+                            <input
+                                id="register-email"
+                                type="email"
+                                name="email"
+                                autocomplete="email"
+                                placeholder="name@example.com"
+                                required
+                            >
+                            <!-- Collects the patient's email address. -->
+                        </div>
+                    </div>
+
+                    <div class="ml-field full">
+                        <label for="register-password">Password</label>
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-lock"></i>
+
+                            <input
+                                id="register-password"
+                                type="password"
+                                name="password"
+                                minlength="6"
+                                autocomplete="new-password"
+                                placeholder="Minimum 6 characters"
+                                required
+                            >
+                            <!-- Collects a new patient password.
+                                 minlength=6 requires at least six characters
+                                 through browser form validation. -->
+                        </div>
+                    </div>
+
+                    <div class="ml-field">
+                        <label for="date-of-birth">Date of birth</label>
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-calendar"></i>
+
+                            <input
+                                id="date-of-birth"
+                                type="date"
+                                name="date_of_birth"
+                                required
+                            >
+                            <!-- Allows the patient to select their date of birth. -->
+                        </div>
+                    </div>
+
+                    <div class="ml-field">
+                        <label for="gender">Gender</label>
+
+                        <div class="ml-input-wrap">
+                            <i class="fas fa-venus-mars"></i>
+
+                            <select id="gender" name="gender" required>
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <!-- Provides the patient with gender selection options. -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="btn primary" type="submit" id="register-submit">
+                    <span>Create patient account</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <!-- Submits the patient registration form. -->
+                </button>
+
+                <div class="ml-secondary-actions">
+                    <button type="button" class="link back">
+                        <i class="fas fa-arrow-left"></i>
+                        &nbsp;Back to sign in
+                        <!-- Returns to the login form. -->
+                    </button>
+                </div>
+
+            </form>
+
+
+            <!-- GLOBAL MESSAGE -->
+
+            <p
+                id="msg"
+                class="hint"
+                role="status"
+                aria-live="polite"
+            ></p>
+            <!-- Shared message area for login and registration feedback.
+                 JavaScript displays errors and success messages here.
+                 aria-live helps screen readers announce updates. -->
+
+
+            <div class="ml-security">
+                <i class="fas fa-shield-halved"></i>
+                Your account is protected by secure authentication.
+                <!-- Displays the security information below the forms. -->
+            </div>
+
+        </div>
+
+    </main>
+
+</div><script>
+
+/* =========================================================
+   1. ROLE CONFIGURATION
+   These keys must match the roles in your PHP HOME array.
+========================================================= */
+
+// ROLES stores all the available user roles.
+// Each key is the database/application role name.
+// Each value is an array containing the display name and Font Awesome icon.
+const ROLES = {
+
+    patient: ['Patient', 'fa-user'],
+
+    doctor: ['Doctor', 'fa-user-doctor'],
+
+    admin: ['Administrator', 'fa-user-shield'],
+
+    staff: ['Front Desk Staff', 'fa-headset'],
+
+    financial: ['Financial Team', 'fa-coins'],
+
+    datascientist: ['Data Scientist', 'fa-chart-line'],
+
+    insurance: ['Insurance Provider', 'fa-shield-halved']
+
+};
+
+// Stores the role selected by the user.
+// Initially, no role is selected.
+let role = '';
+
+// Creates a reusable shortcut function for selecting HTML elements by ID.
+// Example: $('roles') is equivalent to document.getElementById('roles').
+const $ = id => document.getElementById(id);
+
+
+/* =========================================================
+   2. CURRENT YEAR
+========================================================= */
+
+// Gets the current year from the browser's date.
+$('current-year').textContent = new Date().getFullYear();
+// Inserts that year into the copyright section.
+
+
+/* =========================================================
+   3. PAGE SWITCHING
+   Original three-step workflow preserved.
+========================================================= */
+
+// show() controls which authentication section is visible.
+// id represents the ID of the section that should be displayed.
+function show(id) {
+
+    // Loops through all three authentication steps.
+    [
+        'step-role',
+        'step-login',
+        'step-register'
+    ].forEach(step => {
+
+        // Adds the hidden class to every step except the selected one.
+        // If step matches id, hidden becomes false.
+        $(step).classList.toggle('hidden', step !== id);
+
+    });
+
+}
+
+// say() displays an error or success message.
+// message is the text to display.
+// success defaults to false.
+function say(message, success = false) {
+
+    // Gets the global message element.
+    const element = $('msg');
+
+    // Inserts the message as text rather than HTML.
+    element.textContent = message || '';
+
+    // Displays the message when it contains text.
+    element.classList.toggle('show', Boolean(message));
+
+    // Adds the success class when a message exists and success is true.
+    element.classList.toggle(
+        'success',
+        Boolean(message) && success
+    );
+
+}
+
+// clearMessage() removes the current message.
+function clearMessage() {
+    say('');
+}
+
+
+/* =========================================================
+   4. BUILD ROLE CARDS
+========================================================= */
+
+// Object.entries() converts the ROLES object into an array of key-value pairs.
+// map() creates an HTML button for each available role.
+$('roles').innerHTML = Object.entries(ROLES).map(
+    // Destructuring extracts the role key, display name and icon.
+    ([key, [name, icon]]) => `
+
+        <button
+            type="button"
+            class="role-card"
+            data-role="${key}"
+            aria-label="Continue as ${name}"
+        >
+
+            <i class="fas ${icon}" aria-hidden="true"></i>
+
+            <span class="role-name">${name}</span>
+
+            <i class="fas fa-arrow-up-right-from-square role-arrow"
+               aria-hidden="true"></i>
+
+        </button>
+
+    `
+).join('');
+// join('') combines all generated button strings into one HTML string.
+// innerHTML inserts the generated role cards into the roles container.
+
+
+/* =========================================================
+   5. SELECT ROLE
+========================================================= */
+
+// Adds one click event listener to the role container.
+// This is event delegation: clicks on its child buttons are handled here.
+$('roles').addEventListener('click', event => {
+
+    // closest() finds the nearest role-card button containing the clicked element.
+    const card = event.target.closest('.role-card');
+
+    // If the click was not inside a role card, stop the function.
+    if (!card) return;
+
+    // Reads the role stored in the button's data-role attribute.
+    const selectedRole = card.dataset.role;
+
+    // Checks that the selected role is a valid own property of ROLES.
+    // This prevents an unknown role from being selected.
+    if (!Object.prototype.hasOwnProperty.call(ROLES, selectedRole)) {
+        return;
+    }
+
+    // Saves the selected role in the global role variable.
+    role = selectedRole;
+
+    // Updates the login heading to show the selected role.
+    $('login-title').textContent =
+        'Sign in as ' + ROLES[role][0];
+
+    // Only patients can self-register.
+    // For other roles, the registration link receives the hidden class.
+    $('to-register').classList.toggle(
+        'ml-hidden',
+        role !== 'patient'
+    );
+
+    // Removes any previous error or success message.
+    clearMessage();
+
+    // Displays the login form.
+    show('step-login');
+
+    // Automatically places the cursor in the email input.
+    $('login-email').focus();
+
+});
+
+
+/* =========================================================
+   6. BACK BUTTONS
+========================================================= */
+
+// Selects all elements with the back class.
+document.querySelectorAll('.back').forEach(button => {
+
+    // Adds a click event listener to each back button.
+    button.addEventListener('click', () => {
+
+        // Clears the current message.
+        clearMessage();
+
+        // closest('form') finds the form containing the clicked button.
+        // Optional chaining prevents an error if no form is found.
+        const formId = button.closest('form')?.id;
+
+        // Checks whether the clicked button belongs to registration.
+        if (formId === 'step-register') {
+
+            // Returns the user to the login form.
+            show('step-login');
+
+            // Stops the current callback.
+            return;
+
+        }
+
+        // If it is not the registration form's back button,
+        // returns the user to role selection.
+        show('step-role');
+
+    });
+
+});
+
+
+/* =========================================================
+   7. OPEN REGISTRATION
+========================================================= */
+
+// Adds a click listener to the Create an account button.
+$('to-register').addEventListener('click', () => {
+
+    // Prevents users with other roles from opening patient registration.
+    if (role !== 'patient') {
+        return;
+    }
+
+    // Clears previous messages.
+    clearMessage();
+
+    // Displays the registration form.
+    show('step-register');
+
+    // Places the cursor in the full name field.
+    $('register-name').focus();
+
+});
+
+
+/* =========================================================
+   8. PASSWORD VISIBILITY
+========================================================= */
+
+// Adds a click listener to the Show/Hide password button.
+$('toggle-password').addEventListener('click', function () {
+
+    // Gets the password input element.
+    const password = $('login-password');
+
+    // Checks whether the current input type is password.
+    const visible = password.type === 'password';
+
+    // Changes the input type.
+    // password -> text makes the password visible.
+    // text -> password hides the password again.
+    password.type = visible ? 'text' : 'password';
+
+    // Updates the button text based on the visibility state.
+    this.textContent = visible ? 'Hide' : 'Show';
+
+    // Updates the accessibility pressed state.
+    this.setAttribute(
+        'aria-pressed',
+        String(visible)
+    );
+
+    // Updates the accessibility label to match the new action.
+    this.setAttribute(
+        'aria-label',
+        visible ? 'Hide password' : 'Show password'
+    );
+
+});
+
+
+/* =========================================================
+   9. API REQUEST HELPER
+   Keeps the existing API endpoints and JSON structure.
+========================================================= */
+
+// post() sends data to a PHP API using an HTTP POST request.
+// async allows the function to use await.
+async function post(url, data) {
+
+    // fetch() sends a request to the specified URL.
+    const response = await fetch(url, {
+
+        // Specifies that this is a POST request.
+        method: 'POST',
+
+        // Defines the request headers.
+        headers: {
+            // Indicates that the request body contains JSON.
+            'Content-Type': 'application/json',
+
+            // Requests a JSON response from the server.
+            'Accept': 'application/json'
+        },
+
+        // Sends cookies belonging to the same website.
+        // This is important for maintaining PHP session authentication.
+        credentials: 'same-origin',
+
+        // Converts the JavaScript data object into a JSON string.
+        body: JSON.stringify(data)
+
+    });
+
+    // Reads the server response as plain text.
+    const raw = await response.text();
+
+    // Creates an empty object for the parsed response.
+    let result = {};
+
+    try {
+
+        // Attempts to convert the response text into a JavaScript object.
+        result = raw ? JSON.parse(raw) : {};
+
+    } catch (error) {
+
+        // If the server response is not valid JSON,
+        // creates a readable error message instead.
+        result = {
+            message: 'The server returned an invalid response. Check the PHP error log.'
+        };
+
+    }
+
+    // Returns the parsed server response.
+    // The spread operator copies its properties into a new object.
+    // httpOk stores whether the HTTP status is in the successful range.
+    return {
+        ...result,
+        httpOk: response.ok
+    };
+
+}
+
+
+/* =========================================================
+   10. LOGIN
+   Existing PHP login API and role parameter preserved.
+========================================================= */
+
+// Adds a submit event listener to the login form.
+$('step-login').addEventListener('submit', async event => {
+
+    // Prevents the browser's default form submission and page reload.
+    event.preventDefault();
+
+    // Clears previous messages.
+    clearMessage();
+
+    // Validates that a permitted role has been selected.
+    if (!role || !Object.prototype.hasOwnProperty.call(ROLES, role)) {
+
+        // Displays an error message.
+        say('Please select your account role first.');
+
+        // Returns the user to role selection.
+        show('step-role');
+
+        // Stops the login process.
+        return;
+
+    }
+
+    // Gets the email input element.
+    const email = $('login-email');
+
+    // Gets the password input element.
+    const password = $('login-password');
+
+    // Gets the login submit button.
+    const button = $('login-submit');
+
+    // Creates the login data object that will be sent to PHP.
+    const payload = {
+
+        // Gets the email and removes extra spaces from its beginning and end.
+        email: email.value.trim(),
+
+        // Gets the password entered by the user.
+        password: password.value,
+
+        // Includes the selected role in the login request.
+        role: role
+
+    };
+
+
+    // Checks whether the email field is empty.
+    if (!payload.email) {
+
+        // Displays an error message.
+        say('Please enter your email address.');
+
+        // Focuses the email field.
+        email.focus();
+
+        return;
+
+    }
+
+    // Uses the browser's built-in email validity check.
+    if (!email.validity.valid) {
+
+        // Displays an error message for an invalid email.
+        say('Please enter a valid email address.');
+
+        // Focuses the email field.
+        email.focus();
+
+        return;
+
+    }
+
+    // Checks whether the password field is empty.
+    if (!payload.password) {
+
+        say('Please enter your password.');
+
+        password.focus();
+
+        return;
+
+    }
+
+
+    // Disables the login button to prevent repeated submissions.
+    button.disabled = true;
+
+    // Changes the button text while the request is being processed.
+    button.querySelector('span').textContent = 'Signing in...';
+
+
+    // Tracks whether the browser is being redirected after successful login.
+    let redirecting = false;
+
+    try {
+
+        // Sends the login data to the PHP login API.
+        const result = await post(
+            'api/auth/login.php',
+            payload
+        );
+
+        // Checks three conditions:
+        // 1. The HTTP request was successful.
+        // 2. The PHP API returned status = success.
+        // 3. The server provided a redirect URL.
+        if (
+            result.httpOk &&
+            result.status === 'success' &&
+            result.redirect
+        ) {
+
+            // Changes the button text to indicate successful login.
+            button.querySelector('span').textContent = 'Login successful';
+
+            // Marks the login process as redirecting.
+            redirecting = true;
+
+            // Navigates the browser to the dashboard URL returned by PHP.
+            window.location.assign(result.redirect);
+
+            return;
+
+        }
+
+        // Displays the error returned by PHP.
+        // If no message exists, displays the default login error.
+        say(
+            result.message ||
+            'Sign-in failed. Check your email, password and selected role.'
+        );
+
+    } catch (error) {
+
+        // Prints technical login errors to the browser console.
+        console.error('MediLink login error:', error);
+
+        // Displays a readable error message to the user.
+        say(
+            error.message ||
+            'Cannot reach the server. Check XAMPP and try again.'
+        );
+
+    } finally {
+
+        // Runs after the try/catch process finishes.
+        // If the page is not redirecting, restore the login button.
+        if (!redirecting) {
+
+            // Enables the button again.
+            button.disabled = false;
+
+            // Restores the original button text.
+            button.querySelector('span').textContent =
+                'Sign in to your account';
+
+        }
+
+    }
+
+});
+
+
+/* =========================================================
+   11. PATIENT REGISTRATION
+   Same endpoint and field names as original code.
+========================================================= */
+
+// Adds a submit event listener to the patient registration form.
+$('step-register').addEventListener('submit', async event => {
+
+    // Prevents the default form submission and page reload.
+    event.preventDefault();
+
+    // Clears previous messages.
+    clearMessage();
+
+    // Checks that the currently selected role is patient.
+    if (role !== 'patient') {
+
+        // Displays an error message.
+        say('Only patient accounts can be created here.');
+
+        // Returns the user to role selection.
+        show('step-role');
+
+        return;
+
+    }
+
+    // Gets the form that triggered the submit event.
+    const form = event.currentTarget;
+
+    // Runs the browser's built-in form validation.
+    // If any required field is invalid, stops registration.
+    if (!form.reportValidity()) {
+        return;
+    }
+
+    // Gets the registration submit button.
+    const button = $('register-submit');
+
+    // FormData collects all named form field values.
+    // Object.fromEntries() converts those entries into a JavaScript object.
+    const data = Object.fromEntries(
+        new FormData(form)
+    );
+
+    // Disables the registration button while processing.
+    button.disabled = true;
+
+    // Updates the button text.
+    button.querySelector('span').textContent = 'Creating account...';
+
+
+    try {
+
+        // Sends registration information to the PHP registration API.
+        const result = await post(
+            'api/auth/register.php',
+            data
+        );
+
+        // Checks the HTTP response and application-level success indicators.
+        if (
+            result.httpOk &&
+            result.status !== 'error' &&
+            result.success !== false
+        ) {
+
+            // Displays a successful registration message.
+            say(
+                result.message ||
+                'Registration successful. You can now sign in.',
+                true
+            );
+
+            // Keeps the selected role as patient.
+            role = 'patient';
+
+            // Updates the login heading.
+            $('login-title').textContent = 'Sign in as Patient';
+
+            // Automatically fills the login email with the registered email.
+            $('login-email').value = data.email;
+
+            // Clears the registration form fields.
+            form.reset();
+
+            // Returns the user to the login form.
+            show('step-login');
+
+            // Places the cursor in the password field.
+            $('login-password').focus();
+
+        } else {
+
+            // Displays the error returned by the PHP registration API.
+            say(
+                result.message ||
+                'Registration failed. Please check your information.'
+            );
+
+        }
+
+    } catch (error) {
+
+        // Prints technical registration errors to the browser console.
+        console.error('MediLink registration error:', error);
+
+        // Displays a readable network or server error.
+        say(
+            error.message ||
+            'Cannot reach the registration server. Please try again.'
+        );
+
+    } finally {
+
+        // Enables the registration button again.
+        button.disabled = false;
+
+        // Restores the original registration button text.
+        button.querySelector('span').textContent =
+            'Create patient account';
+
+    }
+
+});
+
+
+/* =========================================================
+   12. ECG ANIMATION
+   Lightweight 2.6-second visual loop.
+========================================================= */
+
+// An immediately invoked function expression (IIFE).
+// The function executes immediately and keeps its variables private.
+(function () {
+
+    // Gets the ECG canvas element from the HTML.
+    const canvas = $('ecg');
+
+    // If the canvas does not exist, stop the animation code.
+    if (!canvas) return;
+
+    // Gets the 2D drawing context used to draw on the canvas.
+    const context = canvas.getContext('2d');
+
+    // Stops if the browser cannot provide a 2D drawing context.
+    if (!context) return;
+
+    // Checks whether the user prefers reduced motion.
+    const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    // Variables used to track the canvas dimensions and animation.
+    let width = 0;
+    let height = 0;
+    let offset = 40;
+    let lastTime = 0;
+    let animationId = null;
+
+    // gaussian() calculates a Gaussian curve value.
+    // It is used to generate smooth waveform peaks.
+    const gaussian = (value, mean, spread) =>
+
+        Math.exp(
+            -Math.pow((value - mean) / spread, 2)
+        );
+
+    // heartbeat() combines several Gaussian curves
+    // to create an ECG-like waveform.
+    function heartbeat(position) {
+
+        return (
+
+            0.14 * gaussian(position, 0.16, 0.035)
+
+            - 0.14 * gaussian(position, 0.30, 0.010)
+
+            + gaussian(position, 0.33, 0.011)
+
+            - 0.28 * gaussian(position, 0.365, 0.012)
+
+            + 0.26 * gaussian(position, 0.60, 0.060)
+
+        );
+
+    }
+
+
+    // resizeCanvas() adjusts the canvas resolution and redraws it.
+    function resizeCanvas() {
+
+        // Reads the device pixel ratio.
+        // Limits it to a maximum of 2 for rendering performance.
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+
+        // Reads the displayed canvas width and height.
+        width = canvas.clientWidth;
+
+        height = canvas.clientHeight;
+
+        // Sets the internal canvas width using the pixel ratio.
+        canvas.width = Math.round(width * ratio);
+
+        // Sets the internal canvas height using the pixel ratio.
+        canvas.height = Math.round(height * ratio);
+
+        // Adjusts the drawing coordinate system for high-density screens.
+        context.setTransform(
+            ratio, 0, 0, ratio, 0, 0
+        );
+
+        // Draws the waveform after resizing.
+        draw();
+
+    }
+
+
+    // draw() draws one frame of the ECG waveform.
+    function draw() {
+
+        // Stops drawing if the canvas has no usable dimensions.
+        if (!width || !height) return;
+
+        // Clears the previous drawing.
+        context.clearRect(0, 0, width, height);
+
+        // Calculates the width of one repeating heartbeat cycle.
+        const beatWidth = Math.max(220, width * 0.42);
+
+        // Determines the vertical center of the waveform.
+        const middle = height * 0.62;
+
+        // Determines the waveform height.
+        const amplitude = height * 0.50;
+
+        // Creates a horizontal gradient for the ECG line.
+        const gradient = context.createLinearGradient(
+            0, 0, width, 0
+        );
+
+        // Makes the beginning of the gradient transparent.
+        gradient.addColorStop(0, 'rgba(20,184,166,0)');
+
+        // Adds a semi-opaque teal color in the middle.
+        gradient.addColorStop(0.55, 'rgba(20,184,166,.95)');
+
+        // Adds a bright teal color at the end.
+        gradient.addColorStop(1, '#70eee0');
+
+        // Uses the gradient as the line color.
+        context.strokeStyle = gradient;
+
+        // Sets the thickness of the ECG line.
+        context.lineWidth = 2.5;
+
+        // Smooths the joining points of the drawn line.
+        context.lineJoin = 'round';
+
+        // Starts a new drawing path.
+        context.beginPath();
+
+        // Stores the current vertical position.
+        let y = middle;
+
+        // Loops horizontally across the canvas in steps of two pixels.
+        for (let x = 0; x <= width; x += 2) {
+
+            // Calculates the repeating position within one heartbeat cycle.
+            // The modulo operator (%) makes the waveform repeat.
+            const position =
+                (((x + offset) % beatWidth) + beatWidth)
+                % beatWidth / beatWidth;
+
+            // Calculates the vertical position of the waveform.
+            y = middle - heartbeat(position) * amplitude;
+
+            // Moves to the first point of the path.
+            if (x === 0) {
+                context.moveTo(x, y);
+            } else {
+                // Connects each new point to the previous point.
+                context.lineTo(x, y);
+            }
+
+        }
+
+        // Draws the completed waveform path.
+        context.stroke();
+
+        // Sets the fill color for the moving indicator.
+        context.fillStyle = '#b7fff4';
+
+        // Starts a new path for the indicator circle.
+        context.beginPath();
+
+        // Draws a small circle near the right side of the canvas.
+        context.arc(width - 3, y, 4, 0, Math.PI * 2);
+
+        // Fills the circle.
+        context.fill();
+
+    }
+
+
+    // animate() updates the waveform continuously.
+    function animate(time) {
+
+        // Stops animation updates while the browser tab is hidden.
+        if (document.hidden) {
+            animationId = null;
+            return;
+        }
+
+        // Calculates the elapsed time since the previous frame.
+        // Uses 16 milliseconds as the initial fallback.
+        const delta = lastTime ? time - lastTime : 16;
+
+        // Stores the current animation timestamp.
+        lastTime = time;
+
+        // Updates the horizontal animation offset based on elapsed time.
+        offset += delta * 0.09;
+
+        // Draws the updated waveform.
+        draw();
+
+        // Requests the next browser animation frame.
+        animationId = requestAnimationFrame(animate);
+
+    }
+
+
+    // start() begins the animation when appropriate.
+    function start() {
+
+        // Does not start if reduced motion is preferred
+        // or an animation is already running.
+        if (reduceMotion || animationId !== null) return;
+
+        // Requests the first animation frame.
+        animationId = requestAnimationFrame(animate);
+
+    }
+
+
+    // stop() cancels the currently running animation.
+    function stop() {
+
+        // Checks whether an animation is running.
+        if (animationId !== null) {
+
+            // Cancels the scheduled animation frame.
+            cancelAnimationFrame(animationId);
+
+            // Resets the animation ID.
+            animationId = null;
+
+        }
+
+        // Resets the previous frame timestamp.
+        lastTime = 0;
+
+    }
+
+
+    // Calls resizeCanvas() whenever the browser window changes size.
+    window.addEventListener('resize', resizeCanvas);
+
+    // Listens for browser tab visibility changes.
+    document.addEventListener('visibilitychange', () => {
+
+        // Stops the animation when the tab becomes hidden.
+        if (document.hidden) {
+            stop();
+        } else {
+            // Restarts the animation when the tab becomes visible.
+            start();
+        }
+
+    });
+
+    // Sets the initial canvas dimensions and draws the waveform.
+    resizeCanvas();
+
+    // Starts the ECG animation.
+    start();
+
+})();
+
+</script>
+
+</body>
+</html>
