@@ -1,60 +1,235 @@
 <?php
-// logout.php: Ends the current user session and displays a signed-out confirmation page.
-// Lives in: <project>/api/auth/logout.php
+// ================================================================
+// MediLink - LOGOUT PAGE
+// ================================================================
+//
+// This file is responsible for logging out the currently authenticated user.
+//
+// Its main responsibilities are:
+// 1. Retrieve the current user's name before clearing the session.
+// 2. Remove the user's session information.
+// 3. Delete the session cookie from the browser.
+// 4. Destroy the server-side session.
+// 5. Display a logout confirmation page.
+// 6. Automatically redirect the user to the login page after 8 seconds.
+//
+// File location: <project>/api/auth/logout.php
 
-// Loads the authentication file, which handles session initialization and authentication-related setup.
+// Loads the shared authentication file.
+//
+// auth.php initializes the PHP session and provides common authentication
+// functions and database configuration used throughout MediLink.
+//
+// It must be included before accessing $_SESSION so that the session
+// is available to this logout script.
+//
+// The relative path '../../includes/auth.php' moves two directory levels
+// upward from the current api/auth folder and enters the includes folder.
+//
+// require_once ensures that the file is included only once.
 require_once '../../includes/auth.php';
 
-// Retrieves the logged-in user's name from the session.
-// The null coalescing operator (??) returns an empty string if the name is not available.
+// Retrieves the name of the currently logged-in user from the session.
+//
+// $_SESSION is a PHP superglobal associative array that stores
+// session information across multiple HTTP requests.
+//
+// $_SESSION['user'] contains the authenticated user's information.
+// ['name'] accesses the name field inside that user information.
+//
+// The ?? (null coalescing) operator checks whether the requested value
+// exists and is not null.
+//
+// If the user's name is unavailable, an empty string ('') is assigned.
+//
+// IMPORTANT:
+// This line must execute before clearing $_SESSION because the user's
+// information will no longer be available after the session is cleared.
+//
+// The name can still be displayed on the logout confirmation page
+// because it has been saved separately in the $name variable.
 $name = $_SESSION['user']['name'] ?? '';
 
-// Clears all session variables so the user's login information is removed.
+// Clears all variables stored in the current PHP session.
+//
+// $_SESSION is a superglobal array containing session data such as:
+// - Logged-in user's ID
+// - User's name
+// - Email address
+// - Assigned role
+// - Other session-related information
+//
+// Assigning an empty array removes all these stored session values.
+//
+// This means the application no longer has the user's login information
+// available in the current session.
+//
+// Notice that $name is a separate PHP variable, so its value is preserved.
 $_SESSION = [];
 
-// Checks whether PHP sessions are configured to use cookies.
+// Checks whether PHP is configured to store session IDs in browser cookies.
+//
+// ini_get() retrieves the current value of a PHP configuration setting.
+//
+// 'session.use_cookies' controls whether PHP uses cookies to store
+// the session identifier in the user's browser.
+//
+// If cookies are enabled, the condition executes the following block
+// to remove the existing session cookie from the browser.
 if (ini_get('session.use_cookies')) {
 
-    // Retrieves the current session cookie settings.
+    // Retrieves the configuration settings of the current session cookie.
+    //
+    // session_get_cookie_params() returns an associative array containing
+    // cookie settings such as:
+    //
+    // lifetime  - How long the cookie should remain valid.
+    // path      - The URL path where the cookie is available.
+    // domain    - The domain associated with the cookie.
+    // secure    - Whether the cookie is restricted to HTTPS.
+    // httponly  - Whether JavaScript can access the cookie.
+    //
+    // These settings are stored in $p so that the cookie can be expired
+    // using the same path, domain, and security configuration.
     $p = session_get_cookie_params();
 
-    // Expires the session cookie by setting its expiration time in the past.
-    // This removes the session cookie from the browser.
+    // Removes the PHP session cookie from the user's browser.
+    //
+    // session_name() retrieves the name of the current session cookie.
+    // In a typical PHP configuration, this name is PHPSESSID.
+    //
+    // The second argument ('') sets the cookie value to an empty string.
+    //
+    // time() returns the current Unix timestamp.
+    // Subtracting 42000 seconds sets the expiration time in the past.
+    // Because the expiration time is already past, the browser treats
+    // the existing session cookie as expired and removes it.
+    //
+    // The remaining arguments reuse the original cookie settings:
+    //
+    // $p['path']     - Keeps the same cookie path.
+    // $p['domain']   - Keeps the same cookie domain.
+    // $p['secure']   - Preserves the HTTPS security setting.
+    // $p['httponly'] - Preserves the JavaScript access restriction.
+    //
+    // This is important because the browser must receive the cookie
+    // deletion instruction with matching cookie scope settings.
     setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
 }
 
-// Completely destroys the current server-side session.
+// Completely destroys the current server-side PHP session.
+//
+// session_destroy() removes the data associated with the current session
+// from the server-side session storage.
+//
+// This completes the server-side part of the logout process.
+//
+// Note that clearing $_SESSION and destroying the session are separate
+// operations: the first clears the session variables in the current script,
+// while this function destroys the stored session data.
 session_destroy();
 
-// Sets the response content type to HTML and specifies UTF-8 character encoding.
+// Defines the response content type as HTML.
+//
+// header() sends an HTTP response header to the browser.
+//
+// 'text/html' tells the browser that the response contains HTML content.
+//
+// 'charset=utf-8' specifies the character encoding so that text,
+// symbols, and special characters are displayed correctly.
+//
+// This header is sent before the HTML document begins.
 header('Content-Type: text/html; charset=utf-8');
 
-// Defines a function that safely converts a value into an HTML-safe string.
-// htmlspecialchars() prevents HTML characters from being interpreted as executable markup.
+// Creates a PHP arrow function named $e for safely escaping output.
+//
+// The function accepts one value, represented by $s.
+//
+// (string)$s converts the supplied value into a string.
+//
+// htmlspecialchars() converts special HTML characters into HTML entities.
+// For example:
+// < becomes &lt;
+// > becomes &gt;
+// " becomes &quot;
+// ' becomes &#039;
+//
+// ENT_QUOTES tells PHP to escape both single and double quotation marks.
+//
+// 'UTF-8' specifies the character encoding used for the conversion.
+//
+// This helps prevent user-controlled text from being interpreted
+// as HTML markup or executable script when inserted into a webpage.
+//
+// The function can be reused whenever dynamic PHP data needs
+// to be displayed safely inside the HTML page.
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!-- ================================================================
+     HTML - LOGOUT CONFIRMATION PAGE
+================================================================ -->
 
-<!-- Makes the page responsive on mobile phones, tablets, and desktop screens. -->
+<!DOCTYPE html>
+<!-- Declares that the document uses the HTML5 standard. -->
+
+<html lang="en">
+<!-- Root HTML element.
+     lang="en" identifies English as the primary language of the page. -->
+
+<head>
+<!-- Contains page metadata, browser settings, title, and external resources. -->
+
+<meta charset="utf-8">
+<!-- Sets the character encoding to UTF-8.
+     This allows the browser to display text and special characters correctly. -->
+
+<!-- Configures the viewport for responsive webpage behavior.
+     width=device-width makes the page match the device's screen width.
+     initial-scale=1 sets the initial zoom level to 100%.
+     This helps the logout page display correctly on mobile phones,
+     tablets, and desktop computers. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- Sets the browser tab title. -->
+<!-- Sets the title displayed in the browser tab.
+     "Signed out" indicates that the logout operation has completed.
+     "Hospital Management" identifies the application. -->
 <title>Signed out | Hospital Management</title>
 
-<!-- Automatically redirects the user to the login page after 8 seconds. -->
+<!-- Configures automatic redirection using HTML metadata.
+     http-equiv="refresh" instructs the browser to refresh or navigate
+     after a specified number of seconds.
+
+     content="8;url=login.php" means:
+     8       - Wait for 8 seconds.
+     url=login.php - Then navigate to the login.php page.
+
+     This gives the user time to see the logout confirmation
+     before returning to the login page. -->
 <meta http-equiv="refresh" content="8;url=login.php">
 
-<!-- Establishes early connections to Google Fonts servers to improve font loading speed. -->
+<!-- Establishes an early connection to the Google Fonts server.
+     This allows the browser to prepare the connection before
+     downloading the actual font stylesheet, potentially improving
+     font-loading performance. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
+
+<!-- Establishes an early connection to Google's font file server.
+     crossorigin enables the appropriate cross-origin connection behavior
+     when the browser requests the font files. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<!-- Imports the Sora font with different font weights. -->
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Imports the Sora font family from Google Fonts.
+     The URL requests the following font weights:
 
+     400 = Regular
+     500 = Medium
+     600 = Semi-bold
+
+     rel="stylesheet" tells the browser to load this resource as CSS.
+     The imported font can then be used in the page's CSS to control
+     the appearance of headings, messages, and other text. -->
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* Defines reusable color and font variables for the entire page. */
   :root { --ice:#EAF3F6; --ink:#0B2A3C; --soft:#A9C4D0; --signal:#00A3A1; --deep:#007B7A; --font:"Sora","Segoe UI",system-ui,sans-serif; }
